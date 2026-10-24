@@ -25,7 +25,7 @@ data_root = project_root / '01_data' / 'geothermal_Vienna'
 ################## Inputs ##############################
 name_prefix = 'param_clustering'
 dat_folder = data_root / 'processed' / 'pre_sim_dat_files' / f'{name_prefix}_dat_files'
-case_list_path = data_root / 'processed' / 'pre_sim_dat_files' / f'{name_prefix}_case_list.csv'
+case_list_path = dat_folder / f'0_{name_prefix}_case_list.csv'
 template_path = data_root / 'raw' / 'pre_dat_file_templates' / 'JD_geothermal_base_model_GA.dat'
 layout_path = data_root / 'raw' / 'pre_well_layouts' / 'selected_layouts_to_simulate.csv'
 sampled_path = data_root / 'processed' / 'pre_parameter_sampling' / 'master_sampled_params_seed11.csv'

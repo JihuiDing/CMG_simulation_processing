@@ -112,3 +112,29 @@ def test_merge_rejects_failed_or_missing_realization(tmp_path):
     petrel, sampled, out = write_inputs(tmp_path, sampled="E_kPa,PORO_file\n1,JD_GEOTHERMAL_99_PORO.dat\n")
     with pytest.raises(ValueError, match="No Petrel parameters"):
         ps.merge_petrel_and_sampled_parameters(petrel, sampled, out)
+
+
+def test_merge_allows_listed_not_complete_realization(tmp_path):
+    sampled = "E_kPa,PORO_file\n1,JD_GEOTHERMAL_11_PORO.dat\n2,JD_GEOTHERMAL_10_PORO.dat\n"
+    petrel, sampled, out = write_inputs(tmp_path, sampled=sampled)
+    df = ps.merge_petrel_and_sampled_parameters(petrel, sampled, out, allowed_not_complete=[11])
+    assert df["Parameter"].tolist() == ["JD_geothermal_11", "JD_geothermal_10"]
+    assert out.read_text().splitlines()[1] == "JD_geothermal_11,0.03,,1,JD_GEOTHERMAL_11_PORO.dat"   # RESULT kept as in Petrel
+    # a not-Complete realization that is not listed still raises
+    with pytest.raises(ValueError, match="not Complete"):
+        ps.merge_petrel_and_sampled_parameters(petrel, sampled, out, allowed_not_complete=[12])
+
+
+def test_merge_keeps_none_text(tmp_path):
+    # Petrel writes RESULT 'None' for a failed run; it must not become an empty field
+    petrel_csv = PETREL_CSV.replace("JD_geothermal_11,0.03,2,", "JD_geothermal_11,0.03,2,None")
+    petrel, sampled, out = write_inputs(tmp_path, petrel=petrel_csv, sampled="E_kPa,PORO_file\n1,JD_GEOTHERMAL_11_PORO.dat\n")
+    ps.merge_petrel_and_sampled_parameters(petrel, sampled, out, allowed_not_complete=[11])
+    assert out.read_text().splitlines()[1] == "JD_geothermal_11,0.03,None,1,JD_GEOTHERMAL_11_PORO.dat"
+
+
+def test_merge_rejects_missing_petrel_value(tmp_path):
+    petrel_csv = PETREL_CSV.replace("JD_geothermal_11,0.03,2,", "JD_geothermal_11,,2,")
+    petrel, sampled, out = write_inputs(tmp_path, petrel=petrel_csv, sampled="E_kPa,PORO_file\n1,JD_GEOTHERMAL_11_PORO.dat\n")
+    with pytest.raises(ValueError, match="Missing Petrel parameter values"):
+        ps.merge_petrel_and_sampled_parameters(petrel, sampled, out, allowed_not_complete=[11])

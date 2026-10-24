@@ -1,2 +1,2 @@
 # local gitignore
-delete_tests/
+# archive/ is tracked (2026-10-24): archived files keep their history and a copy in git

@@ -1,0 +1,33 @@
+case1 (layout 1, param 1, SH_azi 159.32)
+  t0: median |MX_z| 1.0000, median |MN_z| 0.0000, MN azimuth 69.32 (expected SH_azi + 90 = 69.32)
+  grid: x along i 508671 -> 513502, y along j 5335596 -> 5345690
+  tilt above (2-4): median (MX_h * MX_z) within 400 m of an injector -0.0976  (z up: -)
+  tilt below (21-22): median (MX_h * MX_z) within 400 m of an injector +0.0655  (z up: +)
+  t0 vs FSA_stress_based_per_cell: max |d sigma_n| 0.0453 kPa, max |d tau| 0.0377 kPa
+case165 (layout 2, param 69, SH_azi 158.616)
+  t0: median |MX_z| 1.0000, median |MN_z| 0.0000, MN azimuth 68.62 (expected SH_azi + 90 = 68.62)
+  grid: x along i 508671 -> 513502, y along j 5335596 -> 5345690
+  tilt above (2-4): median (MX_h * MX_z) within 400 m of an injector -0.1032  (z up: -)
+  tilt below (21-22): median (MX_h * MX_z) within 400 m of an injector +0.0673  (z up: +)
+  t0 vs FSA_stress_based_per_cell: max |d sigma_n| 0.0239 kPa, max |d tau| 0.0178 kPa
+case62 (layout 1, param 62, SH_azi 171.001)
+  t0: median |MX_z| 1.0000, median |MN_z| 0.0000, MN azimuth 81.00 (expected SH_azi + 90 = 81.00)
+  grid: x along i 508671 -> 513502, y along j 5335596 -> 5345690
+  tilt above (2-4): median (MX_h * MX_z) within 400 m of an injector -0.0168  (z up: -)
+  tilt below (21-22): median (MX_h * MX_z) within 400 m of an injector +0.0119  (z up: +)
+  t0 vs FSA_stress_based_per_cell: max |d sigma_n| 0.0145 kPa, max |d tau| 0.0118 kPa
+case175 (layout 2, param 79, SH_azi 174.466)
+  t0: median |MX_z| 1.0000, median |MN_z| 0.0000, MN azimuth 84.47 (expected SH_azi + 90 = 84.47)
+  grid: x along i 508671 -> 513502, y along j 5335596 -> 5345690
+  tilt above (2-4): median (MX_h * MX_z) within 400 m of an injector -0.0345  (z up: -)
+  tilt below (21-22): median (MX_h * MX_z) within 400 m of an injector +0.0237  (z up: +)
+  t0 vs FSA_stress_based_per_cell: max |d sigma_n| 0.0334 kPa, max |d tau| 0.0276 kPa
+ case  fault_id  max_dCFS_MPa  k_of_max  max_dCFS_layers_5_20_MPa  max_dCFS_magnitude_mode_MPa  max_dCFS_z_flipped_MPa
+    1         0        0.1094        23                    0.0625                       0.1095                  0.1505
+    1         1        0.4082         3                    0.3986                       0.4083                  0.3257
+  165         0        0.0941         2                    0.0743                       0.0941                  0.1521
+  165         1        1.3614         3                    1.2636                       1.3623                  0.8567
+   62         0        0.0711         2                    0.0241                       0.0711                  0.1822
+   62         1        0.1811        22                    0.1097                       0.1812                  0.1057
+  175         0        0.0708         2                    0.0019                       0.0708                  0.2103
+  175         1        0.2610        19                    0.2610                       0.2610                  0.1045

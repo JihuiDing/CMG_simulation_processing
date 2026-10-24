@@ -1,4 +1,10 @@
 # local gitignore
-# ignore all files in this folder except .gitignore
-*
-!.gitignore
+# results notes, tables, figures and scripts are tracked (2026-10-24).
+# Large or binary outputs stay out; put big result files in 01_data instead.
+*.npy
+*.npz
+*.sr3
+*.h5
+*.hdf5
+*.pkl
+*.parquet

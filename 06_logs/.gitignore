@@ -1,4 +1,2 @@
 # local gitignore
-# ignore all files in this folder except .gitignore
-*
-!.gitignore
+# all logs are tracked (2026-10-24)

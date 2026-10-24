@@ -1,0 +1,3 @@
+case,fault_id,date,n_cells,max_dCFS_MPa,i,j,k,dtau_at_max_MPa,dsigma_n_eff_at_max_MPa,p99_dCFS_MPa,mean_dCFS_MPa,min_dCFS_MPa,n_inactive_cells
+case4,0,2060-01-01,6394,0.048088,32,135,22,0.011559,-0.060882,0.031158,-0.095596,-0.283176,0
+case4,1,2060-01-01,10022,0.154619,74,134,22,-0.015161,-0.282966,0.046427,-0.133128,-0.589797,6

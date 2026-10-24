@@ -1,0 +1,30 @@
+file,n_datasets_read,n_bad,bad_TimeSeries,bad_other
+case2.sr3,114,4,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/GRID/NODES /SpatialProperties/000000/STRESMXP /SpatialProperties/000000/TEMP
+case14.sr3,113,5,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000048/PRES /SpatialProperties/000048/SW /SpatialProperties/000048/TEMP /SpatialProperties/000058/MNSTRDIRZ
+case16.sr3,71,2,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/ (group unreadable)
+case24.sr3,115,2,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/GRID/ICTPS2
+case31.sr3,114,4,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/GRID/BLOCKSIZE /SpatialProperties/000000/PERMK /SpatialProperties/000000/POROS
+case33.sr3,88,4,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/GRID/ (group unreadable) /SpatialProperties/000032/STRESMNP /SpatialProperties/000032/STRESMXP
+case46.sr3,114,5,/TimeSeries/GROUPS/Data(nonfinite) /TimeSeries/LAYERS/Data,/SpatialProperties/000000/GRID/ICSTGN /SpatialProperties/000000/STRESINT /SpatialProperties/000000/STRESMNP
+case48.sr3,115,5,/TimeSeries/GROUPS/Data(nonfinite) /TimeSeries/LAYERS/Data,/SpatialProperties/000000/GRID/IPSTBT /SpatialProperties/000000/GRID/NODES /SpatialProperties/000000/POROS
+case49.sr3,115,5,/TimeSeries/GROUPS/Data(nonfinite) /TimeSeries/LAYERS/Data,/SpatialProperties/000000/GRID/ICSTGN /SpatialProperties/000000/MODBVOL /SpatialProperties/000050/MXSTRDIRY
+case58.sr3,114,3,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/STRESMXP /SpatialProperties/000000/TEMP
+case81.sr3,115,7,/TimeSeries/GROUPS/Data(nonfinite) /TimeSeries/LAYERS/Data,/SpatialProperties/000000/GRID/BLOCKSIZE /SpatialProperties/000000/GRID/ICSTGN /SpatialProperties/000000/GRID/IPSTBT /SpatialProperties/000000/PRES /SpatialProperties/000050/PRES
+case84.sr3,113,5,/TimeSeries/GROUPS/Data(nonfinite) /TimeSeries/LAYERS/Data,/SpatialProperties/000031/PRES /SpatialProperties/000031/SW /SpatialProperties/000031/TEMP
+case93.sr3,115,3,/TimeSeries/GROUPS/Data(nonfinite) /TimeSeries/LAYERS/Data,/SpatialProperties/000000/GRID/BLOCKSIZE
+case95.sr3,102,7,/TimeSeries/GROUPS/Data /TimeSeries/LAYERS/Data /TimeSeries/SPECIAL HISTORY/Data /TimeSeries/WELLS/Data,/SpatialProperties/000000/MODBVOL /SpatialProperties/000032/MNSTRDIRZ /SpatialProperties/000046/ (group unreadable)
+case104.sr3,113,4,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000046/PRES /SpatialProperties/000046/SW /SpatialProperties/000046/TEMP
+case107.sr3,114,5,/TimeSeries/GROUPS/Data(nonfinite) /TimeSeries/LAYERS/Data,/SpatialProperties/000000/GRID/NODES /SpatialProperties/000000/MODBVOL /SpatialProperties/000034/VERDSPLGEO
+case119.sr3,115,2,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/GRID/NODES
+case131.sr3,102,6,/TimeSeries/GROUPS/Data /TimeSeries/LAYERS/Data /TimeSeries/SPECIAL HISTORY/Data /TimeSeries/WELLS/Data,/SpatialProperties/000037/MNSTRDIRZ /SpatialProperties/000050/ (group unreadable)
+case136.sr3,115,2,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/GRID/BLOCKS
+case137.sr3,115,3,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/GRID/BLOCKSIZE /SpatialProperties/000000/GRID/NODES
+case144.sr3,47,2,/TimeSeries/ (group unreadable),/SpatialProperties/000000/ (group unreadable)
+case146.sr3,115,2,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/GRID/ICTPS2
+case147.sr3,115,3,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/GRID/BLOCKS /SpatialProperties/000000/PRES
+case161.sr3,115,3,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/GRID/BLOCKS /SpatialProperties/000000/GRID/BLOCKSIZE
+case174.sr3,115,2,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/GRID/BLOCKPVOL
+case182.sr3,33,5,/TimeSeries/ (group unreadable),/SpatialProperties/000000/ (group unreadable) /SpatialProperties/000038/ (group unreadable) /SpatialProperties/000054/STRESINT /SpatialProperties/000054/STRESMNP
+case186.sr3,115,2,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/GRID/BLOCKDEPTH
+case196.sr3,114,4,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000066/STRESMNP /SpatialProperties/000066/STRESMXP /SpatialProperties/000080/MXSTRDIRY
+case199.sr3,115,2,/TimeSeries/GROUPS/Data(nonfinite),/SpatialProperties/000000/GRID/BLOCKS

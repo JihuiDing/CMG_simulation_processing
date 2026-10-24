@@ -1,0 +1,23 @@
+median |error| / std (clustered: over 20 solutions; random: over 500 draws)
+               L1               L2             diff       
+source  clustered random clustered random clustered random
+measure                                                   
+mean        0.017  0.136     0.008  0.136     0.028  0.146
+P80         0.028  0.252     0.152  0.212     0.270  0.343
+P90         0.024  0.256     0.107  0.238     0.213  0.315
+CVaR70      0.004  0.211     0.039  0.195     0.062  0.301
+CVaR80      0.038  0.215     0.044  0.211     0.024  0.301
+CVaR90      0.029  0.257     0.052  0.261     0.131  0.445
+
+ensemble values (MPa):
+         value_L1  value_L2
+measure                    
+mean        0.881     0.979
+P80         1.670     1.587
+P90         1.972     1.819
+CVaR70      1.858     1.779
+CVaR80      2.063     1.933
+CVaR90      2.317     2.146
+
+ensemble L2 - L1 (MPa): {'mean': 0.098, 'P80': -0.083, 'P90': -0.153, 'CVaR70': -0.079, 'CVaR80': -0.13, 'CVaR90': -0.171}
+correlation of per-set max dCFS with NPV, L1 / L2: 0.78 / 0.82

@@ -1,0 +1,21 @@
+file,n_bytes,nul_mib_blocks,n_grid_times,unreadable,ok
+case1.sr3,95308715,,4,,True
+case2.sr3,94179622,20 42,4,000000/STRESMXP 000000/TEMP,False
+case3.sr3,94835903,,4,,True
+case4.sr3,93822399,,4,,True
+case5.sr3,94051943,,4,,True
+case6.sr3,94266651,,4,,True
+case7.sr3,93983535,,4,,True
+case8.sr3,94554832,,4,,True
+case9.sr3,94374488,,4,,True
+case10.sr3,94146922,,4,,True
+case11.sr3,94259818,,4,,True
+case12.sr3,94003769,,4,,True
+case13.sr3,95309056,,4,,True
+case14.sr3,92721914,61 87,4,000048/PRES 000048/TEMP,False
+case15.sr3,95024940,,4,,True
+case16.sr3,93201883,4 45,4,000000/STRESMXP 000000/STRESMNP 000000/STRESINT 000000/PRES 000000/TEMP,False
+case17.sr3,93581638,,4,,True
+case18.sr3,93836527,,4,,True
+case19.sr3,94637538,,4,,True
+case20.sr3,95410521,,4,,True

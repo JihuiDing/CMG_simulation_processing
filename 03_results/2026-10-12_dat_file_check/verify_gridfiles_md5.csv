@@ -1,0 +1,6 @@
+file,n_bytes,nul_bytes,md5,n_other_copies,n_other_copies_same_md5,n_distinct_md5_other_copies
+260403_JD_geothermal_flow_corners.dat,70334725,0,655f2d0752670b6690d12a2c295d8a97,28,28,1
+260403_JD_geothermal_flow_null_all.dat,60306,0,ddbc12357ac3da8dbe579470a7c4c49a,28,28,1
+260403_JD_geothermal_flow_pinchoutarray_all.dat,60478,0,1c51c43f64d32e00bc0c5a888d972063,28,28,1
+260720_JD_geothermal_flow_transf_fault0.dat,48873,0,655a06895ca00194de5ae47e52ab6480,22,22,1
+260720_JD_geothermal_flow_transf_fault1.dat,76549,0,1413469dafc98006bb2dcb2082d2609d,22,22,1

@@ -1,0 +1,30 @@
+file,copy_md5_matches_source,nul_mib_blocks,bad_WELLS_or_SPECIAL,bad_TimeSeries_other,bad_grid_props,n_bad_total
+case2.sr3,True,20 42,,,000000/STRESMXP 000000/TEMP,3
+case14.sr3,True,61 87,,,000048/PRES 000048/TEMP,4
+case16.sr3,True,4 45,,,000000/(group),1
+case24.sr3,True,4,,,,1
+case31.sr3,True,6 10 38,,,,3
+case33.sr3,True,13 16,,,000000/GRID/(group) 000032/STRESMNP 000032/STRESMXP,3
+case46.sr3,True,44,,,000000/STRESINT 000000/STRESMNP,2
+case48.sr3,True,21,,,,1
+case49.sr3,True,70,,,,1
+case58.sr3,True,42,,,000000/STRESMXP 000000/TEMP,2
+case81.sr3,True,6,,,,1
+case84.sr3,True,47,,,000031/PRES 000031/TEMP,3
+case93.sr3,True,12,,,,1
+case95.sr3,True,60,/TimeSeries/SPECIAL HISTORY/Data /TimeSeries/WELLS/Data,/TimeSeries/GROUPS/Data /TimeSeries/LAYERS/Data,000046/(group),6
+case104.sr3,True,61,,,000046/PRES 000046/TEMP,3
+case107.sr3,True,20 53,,,,2
+case119.sr3,True,18,,,,1
+case131.sr3,True,60,/TimeSeries/SPECIAL HISTORY/Data /TimeSeries/WELLS/Data,/TimeSeries/GROUPS/Data /TimeSeries/LAYERS/Data,000050/(group),6
+case136.sr3,True,28,,,,1
+case137.sr3,True,10 18,,,,2
+case144.sr3,True,41,,/TimeSeries/(group),000000/(group),2
+case146.sr3,True,4,,,,1
+case147.sr3,True,26 40,,,000000/PRES,2
+case161.sr3,True,10 12 26,,,,2
+case174.sr3,True,32,,,,1
+case182.sr3,True,41 59 65,,/TimeSeries/(group),000000/(group) 000038/(group) 000054/STRESINT 000054/STRESMNP,5
+case186.sr3,True,14,,,,1
+case196.sr3,True,50,,,000066/STRESMNP 000066/STRESMXP,3
+case199.sr3,True,26,,,,1

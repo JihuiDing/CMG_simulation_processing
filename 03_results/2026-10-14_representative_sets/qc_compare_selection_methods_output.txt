@@ -1,0 +1,62 @@
+median over seeds (random: over draws) of |error| / std
+
+--- cluster weights ---
+                                  npv_mean_L1  dcfs_mean_L1  dcfs_p90_L1  dcfs_max_L1  npv_mean_L2  dcfs_mean_L2  dcfs_p90_L2  dcfs_max_L2  npv_mean_diff  dcfs_mean_diff  dcfs_p90_diff  dcfs_max_diff
+method                                                                                                                                                                                                 
+k-means | 6 features                    0.045         0.022        0.084        0.370        0.018         0.050        0.134          0.0          0.126           0.044          0.217          0.650
+k-means | 6 features, log dCFS          0.032         0.041        0.047        0.976        0.020         0.034        0.133          0.0          0.091           0.089          0.240          1.711
+k-means | objectives                    0.009         0.011        0.129        0.370        0.012         0.006        0.028          0.0          0.043           0.024          0.147          0.650
+k-means | objectives, log dCFS          0.029         0.021        0.063        0.940        0.013         0.022        0.136          0.0          0.053           0.032          0.138          1.649
+k-medoids | 6 features                  0.043         0.013        0.056        0.635        0.013         0.030        0.027          0.0          0.143           0.033          0.138          1.114
+k-medoids | 6 features, log dCFS        0.047         0.032        0.041        0.635        0.024         0.008        0.105          0.0          0.079           0.066          0.088          1.114
+k-medoids | objectives                  0.005         0.011        0.018        0.370        0.014         0.009        0.064          0.0          0.053           0.019          0.063          0.650
+k-medoids | objectives, log dCFS        0.012         0.007        0.078        0.897        0.002         0.028        0.104          0.0          0.048           0.029          0.021          1.573
+ward | 6 features                       0.017         0.029        0.119        0.635        0.037         0.007        0.248          0.0          0.097           0.040          0.169          1.114
+ward | 6 features, log dCFS             0.030         0.025        0.120        0.984        0.012         0.072        0.196          0.0          0.062           0.065          0.089          1.725
+ward | objectives                       0.021         0.010        0.129        0.370        0.022         0.026        0.021          0.0          0.018           0.022          0.195          0.650
+ward | objectives, log dCFS             0.040         0.041        0.226        0.635        0.020         0.011        0.206          0.0          0.067           0.055          0.711          1.114
+
+--- equal weights ---
+                                  npv_mean_L1  dcfs_mean_L1  dcfs_p90_L1  dcfs_max_L1  npv_mean_L2  dcfs_mean_L2  dcfs_p90_L2  dcfs_max_L2  npv_mean_diff  dcfs_mean_diff  dcfs_p90_diff  dcfs_max_diff
+method                                                                                                                                                                                                 
+k-means | 6 features                    0.104         0.069        0.092        0.370        0.075         0.178        0.417        0.000          0.119           0.154          0.716          0.650
+k-means | 6 features, log dCFS          0.245         0.254        0.548        0.976        0.251         0.075        0.172        0.000          0.257           0.385          1.201          1.711
+k-means | objectives                    0.237         0.250        0.378        0.370        0.246         0.333        0.492        0.000          0.197           0.113          0.107          0.650
+k-means | objectives, log dCFS          0.208         0.240        0.378        0.940        0.166         0.064        0.064        0.000          0.088           0.282          0.607          1.649
+k-medoids | 6 features                  0.125         0.073        0.116        0.635        0.103         0.185        0.315        0.000          0.063           0.151          0.278          1.114
+k-medoids | 6 features, log dCFS        0.217         0.227        0.340        0.635        0.235         0.036        0.319        0.000          0.203           0.351          1.084          1.114
+k-medoids | objectives                  0.132         0.113        0.149        0.370        0.155         0.240        0.324        0.000          0.224           0.201          0.267          0.650
+k-medoids | objectives, log dCFS        0.195         0.174        0.147        0.897        0.165         0.051        0.121        0.000          0.030           0.232          0.441          1.573
+random                                  0.134         0.137        0.253        0.635        0.137         0.141        0.240        0.587          0.135           0.141          0.312          0.650
+ward | 6 features                       0.067         0.095        0.073        0.635        0.073         0.259        0.563        0.000          0.062           0.229          0.988          1.114
+ward | 6 features, log dCFS             0.246         0.309        0.614        0.984        0.272         0.243        0.164        0.000          0.247           0.170          0.828          1.725
+ward | objectives                       0.259         0.300        0.489        0.370        0.274         0.398        0.492        0.000          0.208           0.081          0.107          0.650
+ward | objectives, log dCFS             0.127         0.134        0.235        0.635        0.088         0.052        0.408        0.000          0.102           0.316          1.034          1.114
+
+score = mean of the median |error| over mean NPV, mean and P90 dCFS (both layouts and the difference):
+method                            weights        
+k-medoids | objectives            cluster weights    0.028
+k-medoids | objectives, log dCFS  cluster weights    0.037
+k-means | objectives              cluster weights    0.046
+ward | objectives                 cluster weights    0.051
+k-medoids | 6 features, log dCFS  cluster weights    0.054
+k-medoids | 6 features            cluster weights    0.055
+k-means | objectives, log dCFS    cluster weights    0.056
+ward | 6 features, log dCFS       cluster weights    0.074
+k-means | 6 features, log dCFS    cluster weights    0.081
+k-means | 6 features              cluster weights    0.082
+ward | 6 features                 cluster weights    0.085
+ward | objectives, log dCFS       cluster weights    0.153
+k-medoids | 6 features            equal weights      0.156
+k-medoids | objectives, log dCFS  equal weights      0.173
+random                            equal weights      0.181
+k-medoids | objectives            equal weights      0.200
+k-means | 6 features              equal weights      0.214
+k-means | objectives, log dCFS    equal weights      0.233
+k-means | objectives              equal weights      0.261
+ward | 6 features                 equal weights      0.268
+ward | objectives, log dCFS       equal weights      0.277
+ward | objectives                 equal weights      0.290
+k-medoids | 6 features, log dCFS  equal weights      0.335
+ward | 6 features, log dCFS       equal weights      0.344
+k-means | 6 features, log dCFS    equal weights      0.376

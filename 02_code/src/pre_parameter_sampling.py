@@ -127,17 +127,23 @@ def merge_petrel_and_sampled_parameters(
     sampled_parameters_path: str,
     output_file: str,
     drop_columns: list = ['LOOP'],
+    allowed_not_complete: list = None,
     ):
+    # allowed_not_complete: realization numbers accepted although their Petrel RESULT is not 'Complete',
+    # e.g. [122, 132, 186, 207] for JD_geothermal_v3/260904: the Intersect run failed, but the properties
+    # were recovered from the GSG files (00_project/DECISIONS.md, 2026-10-17). Their Petrel parameters must
+    # still all be present. Any other realization that is not 'Complete' raises.
 
     # Values are read and written as text, so both inputs keep their exact digits
     # Petrel csv: metadata lines, header 'Parameter,...', unit/id lines, then one line per realization
     lines = Path(petrel_parameters_path).read_text().splitlines()
     header_index = next(i for i, line in enumerate(lines) if line.startswith('Parameter,'))
     rows = [line for line in lines[header_index + 1:] if line.startswith('JD_')]
-    df_petrel = pd.read_csv(io.StringIO('\n'.join([lines[header_index]] + rows)), dtype=str)
+    # only empty fields are missing values; text such as 'None' (Petrel RESULT of a failed run) is kept
+    df_petrel = pd.read_csv(io.StringIO('\n'.join([lines[header_index]] + rows)), dtype=str, keep_default_na=False, na_values=[''])
     df_petrel = df_petrel.drop(columns=drop_columns)
 
-    df_sampled = pd.read_csv(sampled_parameters_path, dtype=str)
+    df_sampled = pd.read_csv(sampled_parameters_path, dtype=str, keep_default_na=False, na_values=[''])
 
     # pair rows by the realization number in the property file name, not by position
     def extract_number(name):
@@ -152,9 +158,14 @@ def merge_petrel_and_sampled_parameters(
     missing = df_merged.loc[df_merged['Parameter'].isna(), 'PORO_file'].tolist()
     if missing:
         raise ValueError(f"No Petrel parameters for: {missing}")
-    not_complete = df_merged.loc[df_merged['RESULT(string)'] != 'Complete', 'Parameter'].tolist()
+    allowed = set(allowed_not_complete or [])
+    not_complete = df_merged.loc[(df_merged['RESULT(string)'] != 'Complete') & ~df_merged['_realization'].isin(allowed), 'Parameter'].tolist()
     if not_complete:
-        raise ValueError(f"Realizations not Complete in Petrel: {not_complete}")
+        raise ValueError(f"Realizations not Complete in Petrel: {not_complete} (list them in allowed_not_complete if their properties are valid)")
+    petrel_columns = [c for c in df_petrel.columns if c not in ('Parameter', 'RESULT(string)', '_realization')]
+    no_value = df_merged.loc[df_merged[petrel_columns].isna().any(axis=1), 'Parameter'].tolist()
+    if no_value:
+        raise ValueError(f"Missing Petrel parameter values for: {no_value}")
     df_merged = df_merged.drop(columns='_realization')
 
     df_merged.to_csv(output_file, index=False)

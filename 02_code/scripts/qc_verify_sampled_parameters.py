@@ -35,7 +35,7 @@ master_path = data_root / 'processed' / 'pre_parameter_sampling' / '260904_sampl
 lhs_path = data_root / 'processed' / 'pre_parameter_sampling' / 'master_sampled_params_seed11.csv'
 petrel_path = data_root / 'raw' / 'from_Petrel' / '260904_realization_sampled_parameters.csv'
 file_names_path = data_root / 'processed' / 'pre_property_file_names' / '260904_realization_property_filenames.csv'
-# same inputs as cell 4 of pre3_generate_sim_files_Vienna_GA.ipynb
+# same inputs as cell 4 of pre3_generate_sim_files_Vienna.ipynb
 random_seed = 11
 param_bounds = {
     'KVKH': [0.01, 0.5],

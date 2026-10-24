@@ -197,6 +197,14 @@ def read_sr3(path, basis="surface", prod_re=None, inj_re=None):
         energy = sg["Data"][:, :, 0]           # (ntime, nvar), dummy origin
         t_energy = _dates_for(f, steps)
 
+    # A bad read over Z: can return a time axis in which every date decodes to the start
+    # date while the data are fine (DGSA cases 121 and 566, 2026-10-21: written as a single
+    # 2030-01-01 row holding the 2060 cumulatives). A valid axis is strictly increasing.
+    for name, t in (("WELLS", t_water), ("SPECIAL HISTORY", t_energy)):
+        if any(b <= a for a, b in zip(t, t[1:])):
+            raise ValueError(f"{name} time axis is not strictly increasing "
+                             f"({t[0]:%Y-%m-%d} .. {t[-1]:%Y-%m-%d}, {len(t)} steps) -- bad read?")
+
     kinds = _classify(opmode, names, prod_re, inj_re)
     if not any(k == "PRO" for k in kinds.values()) or \
        not any(k == "INJ" for k in kinds.values()):
@@ -290,6 +298,39 @@ def case_table(path, basis="surface", annual=True, yearly=False,
     decimals = {"inj_energy_PJ": 6, "pro_energy_PJ": 6,   # matches the old CSVs
                 "inj_water_m3": 1, "pro_water_m3": 1}     # 0.1 m3 is plenty
     return out.round(decimals), r["kinds"], t_w[-1]
+
+
+def extract_case_checked(path, out_csv, basis="surface", n_retries=2,
+                         prod_re=None, inj_re=None):
+    """Annual cumulative table for one case, checked, written to `out_csv`.
+
+    The table must reach the last 1 January of the run (from the well time series).
+    A read over the Z: share can return an incomplete time axis without an error:
+    in sim_gen_000, cases 49, 65 and 81 were written as a single 2030-01-01 row,
+    while re-reading the same sr3 gives the full 2030-2060 table. A short table is
+    therefore re-read up to `n_retries` times before ValueError is raised.
+
+    Returns (table, kinds, end of the well time series).
+    """
+    import time
+    last_error = None
+    for attempt in range(n_retries + 1):
+        try:
+            df, kinds, t_end = case_table(path, basis, annual=True, yearly=False,
+                                          prod_re=prod_re, inj_re=inj_re)
+            expected = datetime(t_end.year, 1, 1)
+            got = datetime.strptime(df.index[-1], DATE_FMT)
+            if got < expected:
+                raise ValueError(f"table ends {got:%Y-%m-%d}, but the run reaches "
+                                 f"{t_end:%Y-%m-%d} (expected a row for {expected:%Y-%m-%d})")
+            Path(out_csv).parent.mkdir(parents=True, exist_ok=True)
+            df.to_csv(out_csv)
+            return df, kinds, t_end
+        except (OSError, KeyError, RuntimeError, ValueError) as exc:
+            last_error = exc
+            if attempt < n_retries:
+                time.sleep(1)
+    raise ValueError(f"{Path(path).name}: {type(last_error).__name__}: {last_error}") from last_error
 
 
 # ------------------------------------------------------------------- batch --

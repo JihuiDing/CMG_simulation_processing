@@ -31,10 +31,15 @@ def CMG_format_decompress(file_path):
             
             for token in tokens:
                 # Check if token matches pattern N*value
-                match = re.match(r'(\d+)\*([+-]?\d*\.?\d*)', token)
+                # the value may be in exponent notation (e.g. 2*6.566e-05), so take the whole
+                # text after '*' (an earlier pattern dropped the exponent and read 6.566)
+                match = re.fullmatch(r'(\d+)\*(\S+)', token)
                 if match:
                     count = int(match.group(1))
-                    value = float(match.group(2))
+                    try:
+                        value = float(match.group(2))
+                    except ValueError:
+                        continue
                     values.extend([value] * count)
                 else:
                     # If it's just a single number, add it once

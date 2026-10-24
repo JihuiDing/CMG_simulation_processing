@@ -1,0 +1,17 @@
+[props] 288 files in data_properties, 288 in pre_properties; same list: True; byte-identical: 288/288
+                                           file  n_bytes  nul_bytes                              md5  n_other_copies  n_other_copies_same_md5  n_distinct_md5_other_copies
+          260403_JD_geothermal_flow_corners.dat 70334725          0 655f2d0752670b6690d12a2c295d8a97              28                       28                            1
+         260403_JD_geothermal_flow_null_all.dat    60306          0 ddbc12357ac3da8dbe579470a7c4c49a              28                       28                            1
+260403_JD_geothermal_flow_pinchoutarray_all.dat    60478          0 1c51c43f64d32e00bc0c5a888d972063              28                       28                            1
+    260720_JD_geothermal_flow_transf_fault0.dat    48873          0 655a06895ca00194de5ae47e52ab6480              22                       22                            1
+    260720_JD_geothermal_flow_transf_fault1.dat    76549          0 1413469dafc98006bb2dcb2082d2609d              22                       22                            1
+[corners] 19028544 values (expected 24*N = 19028544)
+[null] 792856 values (expected 792856), values [0. 1.], active cells 401741
+[corners] active cells: max |centre - npy| x=0.0153 m, y=0.225 m, z=5e-05 m
+[null] over 96 realizations: PORO > 0 in null cells: 0; active cells with PORO = 0: 3 ['JD_GEOTHERMAL_117 (133,56,13)', 'JD_GEOTHERMAL_117 (134,56,13)', 'JD_GEOTHERMAL_151 (132,61,8)']
+[pinch] 792856 values, values [0. 1.]; flagged 0 = 383173, of which null 383169, active 4; flagged 1 but null 7946
+[transf] fault0: 3151 faces {'IDIR+': 2714, 'JDIR+': 437}, inside grid True, npy fault id at these cells: {0: 3151} (-1 = none), cells in active blocks 3151
+[transf] fault1: 4968 faces {'IDIR+': 3795, 'JDIR+': 1173}, inside grid True, npy fault id at these cells: {1: 4968} (-1 = none), cells in active blocks 4968
+[wells] perforated cells null or pinched out: none (2 layouts x 6 wells x 16 layers)
+
+No problems found. 
