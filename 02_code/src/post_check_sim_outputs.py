@@ -195,6 +195,20 @@ def find_case_files(folder, recursive=False, cases=None):
     return sorted(files, key=case_key)
 
 
+def expected_cases(folder, cases=None):
+    """
+    Cases a batch should have results for: the selected `cases` (see parse_cases), or, with
+    no selection, every case<N>.dat in the folder. Sorted 'case<N>' names. Used to report
+    cases whose simulation wrote nothing (e.g. no CMG license: no .out and no sr3), which a
+    search for case<N>.out alone cannot see.
+    """
+    selected = parse_cases(cases)
+    if selected is not None:
+        return selected
+    return sorted((p.stem for p in Path(folder).glob('case*.dat') if p.stem[4:].isdigit()),
+                  key=lambda c: int(c[4:]))
+
+
 def check_out_files(folder, basis="surface", recursive=False, cases=None, show_progress=True):
     """
     Check every case<N>.out in a folder (or only the selected `cases`, see parse_cases).

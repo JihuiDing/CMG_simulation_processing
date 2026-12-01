@@ -42,7 +42,7 @@ def main(argv=None):
     ap.add_argument('results_folder', help='folder with case<N>.sr3, 0_<prefix>_case_list.csv and 0_<prefix>_sim_check_summary.csv')
     ap.add_argument('--prefix', required=True, help='file name prefix, e.g. DGSA_select_params')
     ap.add_argument('--coor-fault-npy', default=None,
-                    help="fault id / dip / dip azimuth per cell (default: <repo>/01_data/geothermal_Vienna/processed/post_coor_fault/JD_geothermal_coor&fault&dip.npy)")
+                    help="fault id / dip / dip azimuth per cell (default: <repo>/01_data/geothermal_Vienna/processed/post_coor_fault/JD_geothermal_coor_faultid_dip_area.npy)")
     ap.add_argument('--save-folder', default=None, help='folder for the csv (default: results folder)')
     ap.add_argument('--cases', default=None, help="cases to compute: '1-600', '1,5,9-12' or a csv with a 'case' column (default: all usable)")
     ap.add_argument('--no-check-summary', dest='use_check', action='store_false', help='ignore 0_<prefix>_sim_check_summary.csv')
@@ -62,7 +62,7 @@ def main(argv=None):
     save.mkdir(parents=True, exist_ok=True)
     out_csv = save / f'0_{args.prefix}_dFST_summary.csv'
     coor = Path(args.coor_fault_npy) if args.coor_fault_npy else \
-        repo / '01_data/geothermal_Vienna/processed/post_coor_fault/JD_geothermal_coor&fault&dip.npy'
+        repo / '01_data/geothermal_Vienna/processed/post_coor_fault/JD_geothermal_coor_faultid_dip_area.npy'
     fault_ids = [int(x) for x in args.fault_ids.split(',')] if args.fault_ids else None
     k_range = tuple(int(x) for x in args.k_range.split(',')) if args.k_range else None
     end_date = args.end_date or None
@@ -110,7 +110,7 @@ def main(argv=None):
 
     evaluated = summary.dropna(subset=['max_dFST'])
     print(f"{n_new} cases computed now; {len(evaluated)} of {len(summary)} cases with values in {out_csv}", flush=True)
-    for col in [c for c in summary.columns if c.endswith('max_dFST') or c.endswith('max_FST')]:
+    for col in [c for c in summary.columns if c.endswith(('max_dFST', 'max_FST', 'max_FST_start', 'p99_FST'))]:
         v = evaluated[col]
         print(f"{col:<20}: min {v.min():.4f}   median {v.median():.4f}   max {v.max():.4f}")
     if errors:

@@ -7,6 +7,36 @@ import io
 from pathlib import Path
 from IPython.display import display
 
+STRESS_STATE_COLUMNS = ['beta', 'cos_2beta', 'sin_2beta', 'sigma_x_grad', 'sigma_y_grad', 'tau_xy_grad',
+                        'sigma_x_ref', 'sigma_y_ref', 'sigma_z_ref', 'tau_xy_ref']
+
+
+def stress_state_columns(df_params: pd.DataFrame, ref_block_top_depth: float, ref_block_bottom_depth: float) -> pd.DataFrame:
+    """Add the CMG initial stress columns (STRESS_STATE_COLUMNS) computed from SH_MPa/km, Sh_MPa/km, Sv_MPa/km
+    (effective, negative: CMG DIR DOWN) and SH_azi_deg; the *_ref values are at the mid depth of the reference block.
+    Returns a copy with the columns added (replaced if present)."""
+    df_params = df_params.copy()
+    df_params['beta'] = df_params['SH_azi_deg'] - 90  # Rotate from SH to x-axis
+    df_params['cos_2beta'] = np.cos(np.radians(2 * df_params['beta']))
+    df_params['sin_2beta'] = np.sin(np.radians(2 * df_params['beta']))
+
+    # calculate the stress gradients in kPa/km
+    df_params['sigma_x_grad'] = (df_params['SH_MPa/km'] + df_params['Sh_MPa/km']) / 2 + \
+                        (df_params['SH_MPa/km'] - df_params['Sh_MPa/km']) / 2 * df_params['cos_2beta']
+    df_params['sigma_y_grad'] = (df_params['SH_MPa/km'] + df_params['Sh_MPa/km']) / 2 - \
+                        (df_params['SH_MPa/km'] - df_params['Sh_MPa/km']) / 2 * df_params['cos_2beta']
+    # tau_xy_grad should be positive after checking the directions of maximum stress in the CMG Results
+    df_params['tau_xy_grad'] = -(df_params['SH_MPa/km'] - df_params['Sh_MPa/km']) / 2 * df_params['sin_2beta']
+
+    # calculate the stress state for the reference block in kPa
+    grid_ave = (ref_block_top_depth + ref_block_bottom_depth)/2
+    df_params['sigma_x_ref'] = df_params['sigma_x_grad'] * grid_ave *(-1)
+    df_params['sigma_y_ref'] = df_params['sigma_y_grad'] * grid_ave *(-1)
+    df_params['sigma_z_ref'] = df_params['Sv_MPa/km'] * grid_ave *(-1)
+    df_params['tau_xy_ref'] = df_params['tau_xy_grad'] * grid_ave *(-1)
+    return df_params
+
+
 # perform Latin Hypercube Sampling for the parameters and store the results in a CSV file
 def latin_hypercube_sampling(
     random_seed: int,
@@ -20,8 +50,22 @@ def latin_hypercube_sampling(
     property_list: list,
     ref_block_top_depth: float,
     ref_block_bottom_depth: float,
-    show_results: bool = True
+    show_results: bool = True,
+    fixed_params: dict = None
     ):
+    """
+    Latin hypercube sample of the CMG parameters; row i is paired with the i-th realization of the property file
+    list (sorted by realization number). fixed_params (optional, {name: value}) are parameters held at one value in
+    every row (e.g. the GA batch: only PR and THEXPCOEF sampled); they are written as constant columns after the
+    sampled ones and are not part of the hypercube, so the sampled columns depend only on param_names, the bounds and
+    the seed. The stress columns need SH_MPa/km, Sh_MPa/km, Sv_MPa/km and SH_azi_deg, sampled or fixed.
+    """
+    fixed_params = dict(fixed_params or {})
+    both = set(fixed_params) & set(param_names)
+    if both:
+        raise ValueError(f"parameters both sampled and fixed: {sorted(both)}")
+    if len(lower_bounds) != len(param_names) or len(upper_bounds) != len(param_names):
+        raise ValueError("param_names, lower_bounds and upper_bounds must have the same length")
 
     # Create the output directory if it doesn't exist
     output_file_path = Path(output_file_path)
@@ -66,6 +110,8 @@ def latin_hypercube_sampling(
     sample = sampler.random(n=n_samples)
     sample_params = qmc.scale(sample, lower_bounds, upper_bounds)
     df_params = pd.DataFrame(sample_params, columns=param_names)
+    for name, value in fixed_params.items():
+        df_params[name] = float(value)
 
     # Store file names for each property, with prefix
     # prefix = "data_properties/"
@@ -74,24 +120,7 @@ def latin_hypercube_sampling(
 
 
     # Calculate stress state parameters
-    df_params['beta'] = df_params['SH_azi_deg'] - 90  # Rotate from SH to x-axis
-    df_params['cos_2beta'] = np.cos(np.radians(2 * df_params['beta']))
-    df_params['sin_2beta'] = np.sin(np.radians(2 * df_params['beta']))
-
-    # calculate the stress gradients in kPa/km
-    df_params['sigma_x_grad'] = (df_params['SH_MPa/km'] + df_params['Sh_MPa/km']) / 2 + \
-                        (df_params['SH_MPa/km'] - df_params['Sh_MPa/km']) / 2 * df_params['cos_2beta']
-    df_params['sigma_y_grad'] = (df_params['SH_MPa/km'] + df_params['Sh_MPa/km']) / 2 - \
-                        (df_params['SH_MPa/km'] - df_params['Sh_MPa/km']) / 2 * df_params['cos_2beta']
-    # tau_xy_grad should be positive after checking the directions of maximum stress in the CMG Results
-    df_params['tau_xy_grad'] = -(df_params['SH_MPa/km'] - df_params['Sh_MPa/km']) / 2 * df_params['sin_2beta']
-
-    # calculate the stress state for the reference block in kPa
-    grid_ave = (ref_block_top_depth + ref_block_bottom_depth)/2
-    df_params['sigma_x_ref'] = df_params['sigma_x_grad'] * grid_ave *(-1)
-    df_params['sigma_y_ref'] = df_params['sigma_y_grad'] * grid_ave *(-1)
-    df_params['sigma_z_ref'] = df_params['Sv_MPa/km'] * grid_ave *(-1)
-    df_params['tau_xy_ref'] = df_params['tau_xy_grad'] * grid_ave *(-1)
+    df_params = stress_state_columns(df_params, ref_block_top_depth, ref_block_bottom_depth)
 
     # Output
     df_params.to_csv(output_file_path/f"{name_prefix}_sampled_params_seed{random_seed}.csv", index=False,float_format='%.6g')
@@ -129,7 +158,8 @@ def merge_petrel_and_sampled_parameters(
     drop_columns: list = ['LOOP'],
     allowed_not_complete: list = None,
     ):
-    # allowed_not_complete: realization numbers accepted although their Petrel RESULT is not 'Complete',
+    # allowed_not_complete: 'all' accepts every realization whatever its Petrel RESULT; or a list of
+    # realization numbers accepted although their Petrel RESULT is not 'Complete',
     # e.g. [122, 132, 186, 207] for JD_geothermal_v3/260904: the Intersect run failed, but the properties
     # were recovered from the GSG files (00_project/DECISIONS.md, 2026-10-17). Their Petrel parameters must
     # still all be present. Any other realization that is not 'Complete' raises.
@@ -158,7 +188,10 @@ def merge_petrel_and_sampled_parameters(
     missing = df_merged.loc[df_merged['Parameter'].isna(), 'PORO_file'].tolist()
     if missing:
         raise ValueError(f"No Petrel parameters for: {missing}")
-    allowed = set(allowed_not_complete or [])
+    if isinstance(allowed_not_complete, str) and allowed_not_complete == 'all':
+        allowed = set(df_merged['_realization'])
+    else:
+        allowed = set(allowed_not_complete or [])
     not_complete = df_merged.loc[(df_merged['RESULT(string)'] != 'Complete') & ~df_merged['_realization'].isin(allowed), 'Parameter'].tolist()
     if not_complete:
         raise ValueError(f"Realizations not Complete in Petrel: {not_complete} (list them in allowed_not_complete if their properties are valid)")

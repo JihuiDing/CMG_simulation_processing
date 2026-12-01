@@ -38,7 +38,10 @@ METHODS = ('kmedoids', 'kmeans')
 RESPONSE_GROUPS = {'npv': 'npv_MMusd_', 'dCFS_max': 'dCFS_max_MPa_', 'dCFS_faults': 'dCFS_fault',
                    'energy': 'energy_PJ_', 'water': 'water_Mm3_',
                    # fault stress ratio (post3-6, optional): change and absolute maximum
-                   'dFST_max': 'dFST_max_', 'dFST_faults': 'dFST_fault', 'FST_max': 'FST_max_', 'FST_faults': 'FST_fault'}
+                   'dFST_max': 'dFST_max_', 'dFST_faults': 'dFST_fault', 'FST_max': 'FST_max_', 'FST_faults': 'FST_fault',
+                   'FST_p99_faults': 'FST_p99_fault',
+                   # area-integrated dFST (post3_dFST_area_integral_from_sr3, optional), km2
+                   'dFST_area_sum': 'dFST_area_sum_', 'dFST_area_faults': 'dFST_area_fault'}
 # optional NPV-summary columns -> (response prefix, factor); see assemble_params_responses(extra_npv_responses=...)
 EXTRA_NPV_RESPONSES = {'net_energy_PJ': ('energy_PJ_', 1.0), 'water_m3': ('water_Mm3_', 1e-6)}
 OBJECTIVES = ('npv', 'dCFS_max')
@@ -50,16 +53,17 @@ NON_PARAMETER_COLUMNS = ('RESULT(string)',)
 
 def assemble_params_responses(case_list, npv_summary, dcfs_summary, master=None,
                               case_col='case', layout_col='layout_id', param_col='param_id',
-                              extra_npv_responses=(), fst_summary=None):
+                              extra_npv_responses=(), fst_summary=None, area_integral_summary=None):
     """
     One row per parameter set: `param_id`, the sampled parameters, then per layout the case
     number, NPV and the maximum delta CFS of each fault, and a note for missing responses.
 
     case_list    : case definitions (case, layout_id, well cells, param_id, CMG parameters,
-                   property file names)
+                   property file names); GA case lists name the set `param_set_id` (pass
+                   param_col='param_set_id') and have a per-case `case_id`, dropped like case
     npv_summary  : output of post2_calculate_npv.ipynb (case, npv_usd, npv_note)
     dcfs_summary : output of post3_delta_CFS_from_sr3.ipynb (case, fault<f>_max_dCFS_MPa,
-                   dcfs_note)
+                   dcfs_note); None leaves out the dCFS responses (e.g. when only dFST was computed)
     master       : sampled-parameter master (Petrel + CMG parameters, one row per
                    realization). Joined on PORO_file; its columns shared with the case list
                    must be identical (raises otherwise). None uses the case-list parameters only.
@@ -70,16 +74,22 @@ def assemble_params_responses(case_list, npv_summary, dcfs_summary, master=None,
     fst_summary  : optional output of post3_delta_FST_from_sr3.ipynb (case, fault<f>_max_dFST,
                    fault<f>_max_FST, fst_note); adds dFST_fault<f>_L<layout>, dFST_max_L<layout>
                    (largest increase of the fault stress ratio) and FST_fault<f>_L<layout>,
-                   FST_max_L<layout> (largest ratio, for the FST <= 0.6 constraint). Dimensionless.
+                   FST_max_L<layout> (largest ratio, for the FST <= 0.6 constraint), and, if the
+                   summary has fault<f>_p99_FST, FST_p99_fault<f>_L<layout> (area-weighted 99th
+                   percentile of the ratio). Dimensionless.
+    area_integral_summary : optional output of post3_dFST_area_integral_from_sr3.ipynb (case,
+                   fault<f>_dFST_area_integral_km2, dFST_area_integral_km2, dfst_ai_note); adds
+                   dFST_area_fault<f>_km2_L<layout> and dFST_area_sum_km2_L<layout> (sum over the
+                   faults), km2.
     """
     unknown = set(extra_npv_responses) - set(EXTRA_NPV_RESPONSES)
     if unknown:
         raise ValueError(f"unknown extra NPV response(s) {sorted(unknown)}; use {list(EXTRA_NPV_RESPONSES)}")
     params = (case_list.drop_duplicates(param_col).sort_values(param_col)
               .drop(columns=[case_col, layout_col] + [c for c in case_list.columns
-                                                      if c[:3] in ('INJ', 'PRO') and c[-2:] in ('_I', '_J')]))
+                                                      if c == 'case_id' or (c[:3] in ('INJ', 'PRO') and c[-2:] in ('_I', '_J'))]))
     if case_list.groupby(param_col)['PORO_file'].nunique().max() > 1:
-        raise ValueError("a param_id has more than one realization in the case list")
+        raise ValueError(f"a {param_col} has more than one realization in the case list")
     if master is not None:
         master = master.drop(columns=[c for c in NON_PARAMETER_COLUMNS if c in master.columns])
         shared = [c for c in master.columns if c in params.columns and c != 'PORO_file']
@@ -97,20 +107,35 @@ def assemble_params_responses(case_list, npv_summary, dcfs_summary, master=None,
                 [c for c in params.columns if c not in master.columns and c != param_col]
         params = params[order]
 
-    fault_cols = [c for c in dcfs_summary.columns if c.startswith('fault') and c.endswith('_max_dCFS_MPa')]
+    fault_cols = [] if dcfs_summary is None else [
+        c for c in dcfs_summary.columns if c.startswith('fault') and c.endswith('_max_dCFS_MPa')]
     resp = (case_list[[case_col, layout_col, param_col]]
-            .merge(npv_summary[[case_col, 'npv_usd', 'npv_note'] + list(extra_npv_responses)], on=case_col, how='left')
-            .merge(dcfs_summary[[case_col] + fault_cols + ['dcfs_note']], on=case_col, how='left'))
-    fst_d, fst_a = [], []
+            .merge(npv_summary[[case_col, 'npv_usd', 'npv_note'] + list(extra_npv_responses)], on=case_col, how='left'))
+    if dcfs_summary is not None:
+        resp = resp.merge(dcfs_summary[[case_col] + fault_cols + ['dcfs_note']], on=case_col, how='left')
+    else:
+        resp['dcfs_note'] = ''
+    fst_d, fst_a, fst_p = [], [], []
     if fst_summary is not None:
         fst_d = [c for c in fst_summary.columns if c.startswith('fault') and c.endswith('_max_dFST')]
         fst_a = [c for c in fst_summary.columns if c.startswith('fault') and c.endswith('_max_FST')]
+        fst_p = [c for c in fst_summary.columns if c.startswith('fault') and c.endswith('_p99_FST')]
         if not fst_d:
             raise ValueError('fst_summary has no fault<f>_max_dFST columns')
-        fst = fst_summary[[case_col] + fst_d + fst_a + ['fst_note']].rename(columns={'fst_note': '_fst_note'})
+        fst = fst_summary[[case_col] + fst_d + fst_a + fst_p + ['fst_note']].rename(columns={'fst_note': '_fst_note'})
         resp = resp.merge(fst, on=case_col, how='left')
     else:
         resp['_fst_note'] = ''
+    ai_f = []
+    if area_integral_summary is not None:
+        ai_f = [c for c in area_integral_summary.columns if c.startswith('fault') and c.endswith('_dFST_area_integral_km2')]
+        if not ai_f or 'dFST_area_integral_km2' not in area_integral_summary:
+            raise ValueError('area_integral_summary has no fault<f>_dFST_area_integral_km2 / dFST_area_integral_km2 columns')
+        ai = area_integral_summary[[case_col] + ai_f + ['dFST_area_integral_km2', 'dfst_ai_note']].rename(
+            columns={'dFST_area_integral_km2': '_ai_sum', 'dfst_ai_note': '_ai_note'})
+        resp = resp.merge(ai, on=case_col, how='left')
+    else:
+        resp['_ai_note'] = ''
     out = params.reset_index(drop=True)
     for lay in sorted(resp[layout_col].unique()):
         r = resp[resp[layout_col] == lay].set_index(param_col)
@@ -122,14 +147,21 @@ def assemble_params_responses(case_list, npv_summary, dcfs_summary, master=None,
             block[f'{prefix}L{lay}'] = (r[c] * factor).where(r['npv_usd'].notna())
         for c in fault_cols:
             block[f"dCFS_{c.split('_')[0]}_MPa_L{lay}"] = r[c]
-        block[f'dCFS_max_MPa_L{lay}'] = r[fault_cols].max(axis=1, skipna=False)
+        if fault_cols:
+            block[f'dCFS_max_MPa_L{lay}'] = r[fault_cols].max(axis=1, skipna=False)
         for cols, kind in ((fst_d, 'dFST'), (fst_a, 'FST')):
             for c in cols:
                 block[f"{kind}_{c.split('_')[0]}_L{lay}"] = r[c]
             if cols:
                 block[f'{kind}_max_L{lay}'] = r[cols].max(axis=1, skipna=False)
-        block[f'note_L{lay}'] = [_join_notes((('NPV', n), ('dCFS', d), ('FST', fn)))
-                                 for n, d, fn in zip(r['npv_note'], r['dcfs_note'], r['_fst_note'])]
+        for c in fst_p:
+            block[f"FST_p99_{c.split('_')[0]}_L{lay}"] = r[c]
+        for c in ai_f:
+            block[f"dFST_area_{c.split('_')[0]}_km2_L{lay}"] = r[c]
+        if ai_f:
+            block[f'dFST_area_sum_km2_L{lay}'] = r['_ai_sum']
+        block[f'note_L{lay}'] = [_join_notes((('NPV', n), ('dCFS', d), ('FST', fn), ('FST area', an)))
+                                 for n, d, fn, an in zip(r['npv_note'], r['dcfs_note'], r['_fst_note'], r['_ai_note'])]
         out = out.merge(block, left_on=param_col, right_index=True, how='left')
     return out
 

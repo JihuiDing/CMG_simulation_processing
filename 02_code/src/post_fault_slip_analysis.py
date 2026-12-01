@@ -210,7 +210,7 @@ def FSA_stress_based_per_cell(
     ) -> np.ndarray:
     """
     As FSA_stress_based, but fault_strike and fault_dip may be per-cell arrays
-    (e.g. from JD_geothermal_coor&fault&dip.npy, where strike = dip_azimuth - 90).
+    (e.g. from JD_geothermal_coor_faultid_dip_area.npy, where strike = dip_azimuth - 90).
     Unlike FSA_stress_based this does not modify the input arrays in place.
     """
     # remove zeros in stress arrays to avoid division by zeros

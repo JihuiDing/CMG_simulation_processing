@@ -20,10 +20,12 @@ def CMG_format_decompress(file_path):
     
     with open(file_path, 'r') as f:
         for line_num, line in enumerate(f, 1):
-            line = line.strip()
-            
-            # Skip empty lines and comments
-            if not line or line.startswith('**'):
+            # drop comments: '**' (CMG) and '--' (Eclipse, e.g. Petrel GRDECL exports, whose
+            # header line '-- Date : ... July 08 2026' otherwise adds the values 8 and 2026)
+            line = re.split(r'\*\*|--', line, maxsplit=1)[0].strip()
+
+            # Skip empty lines
+            if not line:
                 continue
             
             # Split the line into tokens

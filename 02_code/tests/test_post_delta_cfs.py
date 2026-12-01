@@ -33,6 +33,37 @@ def test_fault_normals():
     assert np.allclose(np.linalg.norm(n, axis=1), 1)
 
 
+def test_fault_cell_area():
+    b = np.array([[50.0, 40.0, 10.0]] * 3)
+    n = dc.fault_normals([90, 0, 90], [90, 0, 0])   # plane x = const, horizontal plane, plane y = const
+    assert np.allclose(dc.fault_cell_area(b, n), [40 * 10, 50 * 40, 50 * 10])
+    # a plane through a regular grid: the crossed cells' areas add up to the plane area
+    rng = np.random.default_rng(0)
+    dx, dy, dz = 7.0, 5.0, 3.0
+    nrm = dc.fault_normals(38.0, 110.0)
+    x, y, z = np.meshgrid(np.arange(200) * dx, np.arange(200) * dy, np.arange(200) * dz, indexing='ij')
+    c0 = np.array([700.0, 500.0, 300.0]) + rng.uniform(0, 1, 3)
+    half = (np.abs(nrm) * [dx, dy, dz]).sum() / 2          # crossed = centre within half the cell width along n
+    crossed = np.abs((x - c0[0]) * nrm[0] + (y - c0[1]) * nrm[1] + (z - c0[2]) * nrm[2]) < half
+    inside = (x > 200) & (x < 1200) & (y > 150) & (y < 850) & (z > 100) & (z < 500)
+    a = dc.fault_cell_area([dx, dy, dz], nrm)
+    # plane area inside the box: horizontal footprint of the box section / |nz|
+    xs, ys = np.meshgrid(np.linspace(200, 1200, 801), np.linspace(150, 850, 801), indexing='ij')
+    zp = c0[2] - ((xs - c0[0]) * nrm[0] + (ys - c0[1]) * nrm[1]) / nrm[2]
+    true = ((zp > 100) & (zp < 500)).mean() * 1000 * 700 / abs(nrm[2])
+    assert np.isclose((crossed & inside).sum() * a, true, rtol=0.03)
+
+
+def test_load_fault_cells_area_column(tmp_path):
+    coor = np.full((3, 2, 2, 7), np.nan)
+    coor[1, 0, 1, 3:] = [0, 60.0, 90.0, 1234.5]
+    np.save(tmp_path / 'c7.npy', coor)
+    cells = dc.load_fault_cells(tmp_path / 'c7.npy')
+    assert cells['area_m2'].tolist() == [1234.5]
+    np.save(tmp_path / 'c6.npy', coor[..., :6])
+    assert 'area_m2' not in dc.load_fault_cells(tmp_path / 'c6.npy')
+
+
 def test_stress_tensor_roundtrip():
     rng = np.random.default_rng(0)
     for _ in range(5):

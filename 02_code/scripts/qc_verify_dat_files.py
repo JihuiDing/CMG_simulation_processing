@@ -30,7 +30,7 @@ template_path = data_root / 'raw' / 'pre_dat_file_templates' / 'JD_geothermal_ba
 layout_path = data_root / 'raw' / 'pre_well_layouts' / 'selected_layouts_to_simulate.csv'
 sampled_path = data_root / 'processed' / 'pre_parameter_sampling' / 'master_sampled_params_seed11.csv'
 property_folder = data_root / 'processed' / 'pre_properties'
-coor_path = data_root / 'processed' / 'post_coor_fault' / 'JD_geothermal_coor&fault&dip.npy'
+coor_path = data_root / 'processed' / 'post_coor_fault' / 'JD_geothermal_coor_faultid_dip_area.npy'
 grid_shape = (139, 248, 23)            # (ni, nj, nk), CMG order
 ref_block_top_depth, ref_block_bottom_depth = 2365.807, 2383.534
 ################## End of Inputs #######################

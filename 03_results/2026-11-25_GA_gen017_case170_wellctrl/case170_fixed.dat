@@ -1,0 +1,478 @@
+** based on templates of STARS Test Bed No. 29 and 'STARS Tracer Template #3'
+
+**  ==============  INPUT/OUTPUT CONTROL  ======================
+
+RESULTS SIMULATOR STARS
+
+*INTERRUPT *STOP
+
+*TITLE1 'OMV Vienna basin geothermal'
+*TITLE2 'base model on JD new grid'
+
+*INUNIT  *SI	**(*SI | *FIELD | *LAB)
+
+**WPRN controls the frequency of writing data to the output print files.
+*WPRN	*GRID	*TIME
+*WPRN	*ITER	*TIME
+**OUTPRN identifies what information is written to the output print file.
+*OUTPRN	*WELL	*ALL
+*OUTPRN *GRID	*NONE
+*OUTPRN *RES	*NONE
+
+**WSRF controls how frequently well, special history, and/or grid information is written to the output Simulation Results File.
+*WSRF	*WELL		1
+*WSRF	*GRID		*TIME
+***WSRF	*GRIDDEFORM	*TIME
+
+**OUTSRF identifies what information is written to the Simulation Results file.
+*XDR		*ON	**External Data Representation (XDR) format to write SR2 binary file(s) 
+*OUTSRF		*WELL	*MOLE *DOWNHOLE *LAYER *ALL *COMPONENT *ALL
+*OUTSRF		*GRID	*PRES *SW *TEMP 
+			**geomechanics outputs
+			STRESMXP STRESMNP STRESINT **effective principal stresses
+			PRMXDIR PRMNDIR **principal stress directions
+			VERDSPLGEO	**Vertical displacement "up" based on geomechanics, at centre of cell
+			
+			**STRESI STRESJ STRESK **three effective normal stress components in grid coordinates
+			**STRESSHIJ STRESSHIK STRESSHJK ****three shear stress components in grid coordinates
+			**VELOCRC
+			**GEORTYPE	YOUNG	POISSON
+
+			**TSTRESMXP TSTRESMNP **total principal stresses
+			**STRAINI STRAINJ STRAINK	**three normal strain components in grid coordinates
+			**STRAINVOL **Volumetric strain
+			**YLDSTATE **yield stress state with 0-4 indicators
+			**VDISPL	**Vector of grid displacement
+
+**export well energy
+*OUTSRF *SPECIAL WELLENERGY 'PRO1' CUM
+*OUTSRF *SPECIAL WELLENERGY 'INJ1' CUM
+*OUTSRF *SPECIAL WELLENERGY 'PRO2' CUM
+*OUTSRF *SPECIAL WELLENERGY 'INJ2' CUM
+*OUTSRF *SPECIAL WELLENERGY 'PRO3' CUM
+*OUTSRF *SPECIAL WELLENERGY 'INJ3' CUM
+
+**  ==============  GRID AND RESERVOIR DEFINITION  =================
+
+GRID CORNER 139 248 23
+*CORNERS   
+*include '../data_gridfiles/260403_JD_geothermal_flow_corners.dat'
+
+***POR  *CON  0.2
+***POR	*IJK
+**1:139 1:248 1:4 0
+**1:139 1:248 5:20 0.2
+**1:139 1:248 21:23 0
+*POR	*ALL
+*include '../data_properties/JD_GEOTHERMAL_815_PORO.dat'
+
+***PERMI *CON  500.0
+***PERMI	*IJK
+**1:139 1:248 1:4 0.001
+**1:139 1:248 5:20 500
+**1:139 1:248 21:23 0.001
+*PERMI	*ALL
+*include '../data_properties/JD_GEOTHERMAL_815_PERMX.dat'
+
+*PERMJ *EQUALSI
+*PERMK *EQUALSI  *  0.1
+
+*NULL *ALL
+*include '../data_gridfiles/260403_JD_geothermal_flow_null_all.dat'
+
+*PINCHOUTARRAY *ALL
+*include '../data_gridfiles/260403_JD_geothermal_flow_pinchoutarray_all.dat'
+
+** Assign transmissibility multiplier for each fault
+*TRANSF	'fault0' 0.1
+*include '../data_gridfiles/260720_JD_geothermal_flow_transf_fault0.dat'
+*TRANSF	'fault1' 0.1
+*include '../data_gridfiles/260720_JD_geothermal_flow_transf_fault1.dat'
+
+*END-GRID
+
+** Intrinsic rock properties
+*ROCKTYPE 1	**overburden
+	*PRPOR  24570.0			**reference pressure for the formation compressibility (kPa | psi | kPa)
+	*CPOR   3.33E-7			**formation compressibility (1/kPa | 1/psi | 1/kPa)
+	*ROCKCP 3.07E6			**rock heat capacity (J/m3-C)
+	*THCONR 2.22E5			**Thermal conductivity of reservoir rock (J/m-day-C | Btu/ft-day-F | J/cm-min-C)
+	*THCONW 61800			**Thermal conductivity of the water phase (J/m-day-C | Btu/ft-day-F | J/cm-min-C)
+	*THCONO 1.496E5			**Thermal conductivity of the oil phase (J/m-day-C | Btu/ft-day-F | J/cm-min-C)
+	*THCONG 4000			**Thermal conductivity of the gas phase (J/m-day-C | Btu/ft-day-F | J/cm-min-C)
+	*THCONMIX *SIMPLE		**SIMPLE - volume-weighted mixing rule for thermal conductivity
+	
+*ROCKTYPE 2 **reservoir
+	*PRPOR  24570.0			**reference pressure for the formation compressibility (kPa | psi | kPa)
+	*CPOR   2.29E-7			**formation compressibility (1/kPa | 1/psi | 1/kPa)
+	*ROCKCP 2710000.0	**rock heat capacity (J/m3-C)
+	*THCONR 265200	**Thermal conductivity of reservoir rock (J/m-day-C | Btu/ft-day-F | J/cm-min-C)
+	*THCONW 61800			**Thermal conductivity of the water phase (J/m-day-C | Btu/ft-day-F | J/cm-min-C)
+	*THCONO 1.496E5			**Thermal conductivity of the oil phase (J/m-day-C | Btu/ft-day-F | J/cm-min-C)
+	*THCONG 4000			**Thermal conductivity of the gas phase (J/m-day-C | Btu/ft-day-F | J/cm-min-C)
+	*THCONMIX *SIMPLE		**SIMPLE - volume-weighted mixing rule for thermal conductivity
+
+*ROCKTYPE 3	**underburden
+	*PRPOR  24570.0			**reference pressure for the formation compressibility (kPa | psi | kPa)
+	*CPOR   3.13E-7			**formation compressibility (1/kPa | 1/psi | 1/kPa)
+	*ROCKCP 2.93E6			**rock heat capacity (J/m3-C)
+	*THCONR 2.42E5			**Thermal conductivity of reservoir rock (J/m-day-C | Btu/ft-day-F | J/cm-min-C)
+	*THCONW 61800			**Thermal conductivity of the water phase (J/m-day-C | Btu/ft-day-F | J/cm-min-C)
+	*THCONO 1.496E5			**Thermal conductivity of the oil phase (J/m-day-C | Btu/ft-day-F | J/cm-min-C)
+	*THCONG 4000			**Thermal conductivity of the gas phase (J/m-day-C | Btu/ft-day-F | J/cm-min-C)
+	*THCONMIX *SIMPLE		**SIMPLE - volume-weighted mixing rule for thermal conductivity
+
+*THTYPE *KVAR  4*1  16*2	3*3
+
+**  ==============  FLUID DEFINITIONS  ======================
+
+*MODEL 1 1 1                        ** Water component only
+
+*COMPNAME		'WATER'
+**				---------
+*CMM			0.01802		**Molecular mass of component i (kg/gmol | lb/lbmol)
+*MASSDEN		1006.2		**Mass density at reference pressure PRSR and temperature TEMR (kg/m3 | lb/ft3 | kg/cm3), for 15g/L brine at PRSR 100kPa and TEMR 25C.
+*CP			3.98E-7		**Liquid compressibility (1/kPa | 1/psi) at constant temperature.
+*CT1			-1.497E-3	**First coefficient of the thermal expansion correlation (1/C | 1/F)
+*CT2			5.831E-6	**Second coefficient of the thermal expansion correlation (1/C2 | 1/F2). The thermal expansion coefficient is ct1 + T x ct2 where T is in K.
+*TCRIT			0			**Component i critical temperature (C | F | C). 
+*IDEALGAS					**Specifies that gas-phase density is obtained from the ideal gas law, that is, compressibility factor Z is 1
+*CPL1			0			**First coefficient (J/gmol-C | Btu/lbmol-F) in liquid phase heat capacity correlation, internal water enthalpy if CPL1=0 and CPG1=0
+*CPG1			0			**First coefficient (J/gmol-C | Btu/lbmol-F) in gas phase heat capacity correlation
+*AVISC			0			**If zero is specified at all temperatures for an aqueous component, internal water data will be used for that component in the water phase only
+
+**  ==============  ROCK-FLUID PROPERTIES  ======================
+
+*ROCKFLUID
+
+*RPT 1    
+
+*SWT   **  Water-oil relative permeabilities
+
+**   Sw         Krw          Krow
+**  ----      --------      ------
+    0.30       0.0          1
+    0.35      0.0043        0.928
+    0.40      0.005672      0.857
+    0.45      0.01898       0.786
+    0.50      0.0334        0.714
+    0.60      0.0845        0.571
+    0.70      0.1815        0.428
+    0.80      0.3462        0.286
+    0.85      0.4627        0.214
+    0.90      0.6074        0.143
+    0.95      0.7849        0.071
+    1.0       1.0           0.0
+
+*SLT   **  Liquid-gas relative permeabilities
+
+**   Sl         Krg          Krog
+**  ----      -------       ------
+    0.30       1.0           0.0
+    0.35      0.852         0.071
+    0.40      0.716         0.143
+    0.45      0.592         0.214
+    0.50      0.479         0.286
+    0.60      0.29          0.428
+    0.70      0.148         0.571
+    0.80      0.0532        0.714
+    0.85      0.0237        0.786
+    0.90      0.00592       0.857
+    0.95       0.0          0.928
+    1.0        0.0           1.0
+
+
+
+**  ==============  INITIAL CONDITIONS  ======================
+
+*INITIAL
+
+*VERTICAL *BLOCK_CENTER			**activate hydrostatic equilibrium
+*REFPRES	24500				**reference pressure (kPa | psi)
+*REFDEPTH	2497.17				**depth of reference pressure (*REFPRES) (m | ft)
+*DWOC		1200.0				**depth of water-oil contact (m | ft)
+*DGOC		1200.0
+
+**TEMP	*CON 100
+*TEMP	*ALL
+*include '../data_properties/JD_GEOTHERMAL_815_TEMP.dat'
+
+
+**  ==============  GEOMECHANIC SECTION  ====================
+
+*GEOMECH						** Main keyword for using geomechanics module
+*GEOM3D							** Using 3D finite elements
+*GCOUPLING	2					** Two-way coupling: porosity is a function of P, T and total mean stress. To couple perm, perm multiplier is needed
+
+*ITERMAXG	200					** Maximum number of linear solver iterations allowed before returning to calling routine. Defaut is 30.
+*NITERGEO	100					** Maximum number of iterations allowed for solving the force balance equations. The minimum is 30.
+*GCUPDATE	2					** frequency or time of updating geomechanical conditions and the resulting porosities
+
+*GEOROCK 1	**overburden
+	*ELASTMOD		25.0E06			** Elastic Young's modulus (kPa)
+	*POISSRATIO		0.25			** Poisson's ratio
+	*COHESION		1E+10			** Cohesion for Mohr-Coulomb and Drucker-Prager materials (kPa)
+	*HARDEN			0				** Hardening parameter for the linear strain hardening option (kPa).
+	*FRICANGLE		28.0			** Friction angle (degrees)
+	*BIOTSCOEF		1				** Biot's coefficient
+	*THEXPCOEF   	1.0E-05			** linear thermal expansion coefficient for solid rock (1/C)
+
+*GEOROCK 2	**reservoir
+	*ELASTMOD		32500000.0			** Elastic Young's modulus (kPa)
+	*POISSRATIO		0.272877				** Poisson's ratio
+	*COHESION		1E+10			** Cohesion for Mohr-Coulomb and Drucker-Prager materials (kPa)
+	*HARDEN			0				** Hardening parameter for the linear strain hardening option (kPa).
+	*FRICANGLE		28.0			** Friction angle (degrees)
+	*BIOTSCOEF		1				** Biot's coefficient
+	*THEXPCOEF   	7.17832e-06			** linear thermal expansion coefficient for solid rock (1/C)
+
+*GEOROCK 3	**underburden
+	*ELASTMOD		35.0E06			** Elastic Young's modulus (kPa)
+	*POISSRATIO		0.22			** Poisson's ratio
+	*COHESION		1E+10			** Cohesion for Mohr-Coulomb and Drucker-Prager materials (kPa)
+	*HARDEN			0				** Hardening parameter for the linear strain hardening option (kPa).
+	*FRICANGLE		28.0			** Friction angle (degrees)
+	*BIOTSCOEF		1				** Biot's coefficient
+	*THEXPCOEF   	1.0E-05			** linear thermal expansion coefficient for solid rock (1/C)
+	
+*GEOTYPE *KVAR  4*1  16*2	3*3
+
+**use same geomechanical parameters for all formations
+***ELASTMOD		12.5E06			** Elastic Young's modulus (kPa)
+***POISSRATIO		0.3				** Poisson's ratio
+***COHESION		1E+10			** Cohesion for Mohr-Coulomb and Drucker-Prager materials (kPa)
+***HARDEN			0				** Hardening parameter for the linear strain hardening option (kPa).
+***FRICANGLE		28.0			** Friction angle (degrees)
+***BIOTSCOEF		1				** Biot's coefficient
+***THEXPCOEF   	4E-06			** linear thermal expansion coefficient for solid rock (1/C)
+
+****Assign the initial stress gradient distribution for 3D finite elements (kPa/m | psi/ft)
+**				**strgrd_x	strgrd_y	strgrd_z	strgrd_xy	strgrd_yz	strgrd_xz (derived from OMV data)
+*STRESS3D  13419.8		19659.3		31084.4		-2617.79		0	0  **stress state of the reference block (pay attention to the sign of strgrd_xy)
+*STRESSGRAD3D	-5.65123		-8.27877		-13.09		1.10238 0 0	**(pay attention to the sign of strgrd_xy)
+*GEORBLOCK 50 248 5	**reference block
+
+****Assign the initial stress distribution for 3D finite elements (kPa | psi)
+**			**sigma_x	sigma_y	sigma_z	sigma_xy	sigma_yz	sigma_xz
+***STRESS3D	3E+04		3E+04	3E+04	0			0			0
+
+** ==== Geomechanical boundary conditions: top face is free, all other faces are fixed in the normal direction (roller or normal-fixed) ====
+*PRESCBC3D	**Prescribe displacement-type boundary conditions on a nodal point of a 3D finite element
+** West face  I=1   -> fix X (normal)
+*IJK  1      1:248   1:23
+**nodes    direction    displacement (m | ft)
+1          01             0.0 
+4          01             0.0 
+5          01             0.0 
+8          01             0.0 
+
+** East face  I=139 -> fix X (normal)
+*IJK  139  1:248   1:23
+**nodes    direction    displacement (m | ft)
+2          01             0.0 
+3          01             0.0 
+6          01             0.0 
+7          01             0.0 
+
+** South face J=1   -> fix Y (normal)
+*IJK  1:139    1     1:23
+**nodes    direction    displacement (m | ft)
+3          02             0.0 
+4          02             0.0 
+7          02             0.0 
+8          02             0.0 
+
+** North face J=248 -> fix Y (normal)
+*IJK  1:139    248 1:23
+**nodes    direction    displacement (m | ft)
+1          02             0.0 
+2          02             0.0 
+5          02             0.0 
+6          02             0.0 
+
+** Base       K=23   -> fix Z (vertical) only
+*IJK  1:139    1:248   23
+**nodes    direction    displacement (m | ft)
+5:8          03             0.0 
+
+
+**  ==============  RECURRENT DATA  ======================
+*RUN
+*DATE 2030 01 01
+
+*DTWELL 0.1
+*DTMAX 365
+
+*GROUP 'PRO-GRP' *ATTACHTO 'FIELD'
+*GROUP 'INJ-GRP' *ATTACHTO 'FIELD'
+*WELL 1 'PRO1' *ATTACHTO 'PRO-GRP'
+*WELL 2 'INJ1' *ATTACHTO 'INJ-GRP'
+*WELL 3 'PRO2' *ATTACHTO 'PRO-GRP'
+*WELL 4 'INJ2' *ATTACHTO 'INJ-GRP'
+*WELL 5 'PRO3' *ATTACHTO 'PRO-GRP'
+*WELL 6 'INJ3' *ATTACHTO 'INJ-GRP'
+
+** Producer follows injector's rate to keep them equal
+*VRI_GROUP 'PRO-GRP' *FROM 'INJ-GRP'
+*GCONP 'PRO-GRP' *RECYCLE *WATER 1.0	
+** Distribute rate equally among producers
+*APPOR-METHOD *PROD 'PRO-GRP' *GUIDE
+*GUIDEP *STW 'PRO1' 'PRO2' 'PRO3'
+   1.  1.  1.					
+
+** well-control change (2026-11-25, as gen002 case62): no group target for the injectors, each runs on its own limits
+** (max STW 10000, max BHP) and the producers follow the injectors (above). The removed
+** *WPRODGROUP 'INJ-GRP' *FROM 'PRO-GRP' / *GCONI 'INJ-GRP' *RECYCLE *WATER 1.0 made the two group
+** targets swap every timestep in case170.
+
+*PRODUCER 'PRO1' 'PRO2' 'PRO3'
+*OPERATE *MAX *STL 10000	**total surface liquid rate (oil + water) (m3/day | stb/day| cm3/min) constraint
+*OPERATE *MIN *BHP 2000		**Minimum BHP (kPa) at 1,000 m: the pump-intake pressure
+
+**well geometric characteristics used for calculating well index internally
+	**direction radius(m|ft)  geometricFactor  wfrac  skin
+*GEOMETRY  *K  0.09525  0.34    1.0    0.0
+
+*PERF	*GEO  'PRO1'		**GEO: geometric factor
+** if jf  kf   ff (partial completion factor)
+60 82 5   1.0
+60 82 6   1.0
+60 82 7   1.0
+60 82 8   1.0
+60 82 9   1.0
+60 82 10   1.0
+60 82 11   1.0
+60 82 12   1.0
+60 82 13   1.0
+60 82 14   1.0
+60 82 15   1.0
+60 82 16   1.0
+60 82 17   1.0
+60 82 18   1.0
+60 82 19   1.0
+60 82 20   1.0
+
+*PERF	*GEO  'PRO2'		**GEO: geometric factor
+** if jf  kf   ff (partial completion factor)
+67 94 5   1.0
+67 94 6   1.0
+67 94 7   1.0
+67 94 8   1.0
+67 94 9   1.0
+67 94 10   1.0
+67 94 11   1.0
+67 94 12   1.0
+67 94 13   1.0
+67 94 14   1.0
+67 94 15   1.0
+67 94 16   1.0
+67 94 17   1.0
+67 94 18   1.0
+67 94 19   1.0
+67 94 20   1.0
+
+*PERF	*GEO  'PRO3'		**GEO: geometric factor
+** if jf  kf   ff (partial completion factor)
+69 81 5   1.0
+69 81 6   1.0
+69 81 7   1.0
+69 81 8   1.0
+69 81 9   1.0
+69 81 10   1.0
+69 81 11   1.0
+69 81 12   1.0
+69 81 13   1.0
+69 81 14   1.0
+69 81 15   1.0
+69 81 16   1.0
+69 81 17   1.0
+69 81 18   1.0
+69 81 19   1.0
+69 81 20   1.0
+
+*INJECTOR *MOBWEIGHT 'INJ1' 'INJ2' 'INJ3'
+*TINJW 30.					**Temperature of the fluid injected into the well (C | F)
+*INCOMP *WATER 1.
+*OPERATE *MAX *STW 10000	**surface water rate (m3/day | stb/day | cm3/min) constraint
+*OPERATE *MAX *BHP 32101.3    **Maximum BHP (kPa) at 2,500 m: limit at the perforation = 32,101.3 + BHPGRAD x (depth - 2,500)
+
+**well geometric characteristics used for calculating well index internally
+	**direction radius(m|ft)  geometricFactor  wfrac  skin
+*GEOMETRY  *K  0.09525  0.34    1.0    0.0
+
+** Injector and producer are spaced for ~1500m
+*PERF	*GEO  'INJ1'		**GEO: geometric factor
+** if jf  kf   ff (partial completion factor)
+50 77 5   1.0
+50 77 6   1.0
+50 77 7   1.0
+50 77 8   1.0
+50 77 9   1.0
+50 77 10   1.0
+50 77 11   1.0
+50 77 12   1.0
+50 77 13   1.0
+50 77 14   1.0
+50 77 15   1.0
+50 77 16   1.0
+50 77 17   1.0
+50 77 18   1.0
+50 77 19   1.0
+50 77 20   1.0
+
+*PERF	*GEO  'INJ2'		**GEO: geometric factor
+** if jf  kf   ff (partial completion factor)
+66 67 5   1.0
+66 67 6   1.0
+66 67 7   1.0
+66 67 8   1.0
+66 67 9   1.0
+66 67 10   1.0
+66 67 11   1.0
+66 67 12   1.0
+66 67 13   1.0
+66 67 14   1.0
+66 67 15   1.0
+66 67 16   1.0
+66 67 17   1.0
+66 67 18   1.0
+66 67 19   1.0
+66 67 20   1.0
+
+*PERF	*GEO  'INJ3'		**GEO: geometric factor
+** if jf  kf   ff (partial completion factor)
+75 73 5   1.0
+75 73 6   1.0
+75 73 7   1.0
+75 73 8   1.0
+75 73 9   1.0
+75 73 10   1.0
+75 73 11   1.0
+75 73 12   1.0
+75 73 13   1.0
+75 73 14   1.0
+75 73 15   1.0
+75 73 16   1.0
+75 73 17   1.0
+75 73 18   1.0
+75 73 19   1.0
+75 73 20   1.0
+
+** Producers: BHP referred to the pump at 1,000 m with the hot-brine gradient
+*BHPDEPTH 'PRO1' 'PRO2' 'PRO3'
+   1000.
+*BHPGRAD  'PRO1' 'PRO2' 'PRO3'
+   9.5
+
+** Injectors: BHP referred to a specified depth with the protocol gradient
+*BHPDEPTH 'INJ1' 'INJ2' 'INJ3'
+   2500.
+*BHPGRAD  'INJ1' 'INJ2' 'INJ3'
+   12.8
+
+
+**DATE 2040 1 1
+**DATE 2050 1 1
+*DATE 2060 1 1
+
+STOP

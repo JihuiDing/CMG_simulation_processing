@@ -18,7 +18,7 @@ Reservoir layers 5..20 (1-based) -> python k slices 4..19.
 
 Grid file
 ---------
-`01_data/geothermal_Vienna/processed/post_coor_fault/JD_geothermal_coor&fault&dip.npy`,
+`01_data/geothermal_Vienna/processed/post_coor_fault/JD_geothermal_coor_faultid_dip_area.npy`,
 shape (ni, nj, nk, 6), CMG cell order; only the first 4 columns are used:
     [..., 0] = x  (UTM easting, m)
     [..., 1] = y  (UTM northing, m)
@@ -115,7 +115,7 @@ class EconParams:
 def load_grid(path: str) -> np.ndarray:
     """Load the coordinate/fault array; returns its first 4 columns (x, y, z, fault id).
 
-    Accepts (ni, nj, nk, 4) and wider arrays such as JD_geothermal_coor&fault&dip.npy
+    Accepts (ni, nj, nk, 4) and wider arrays such as JD_geothermal_coor_faultid_dip_area.npy
     (ni, nj, nk, 6), whose extra columns (dip angle, dip azimuth) are not needed here.
     """
     grid = np.load(path)

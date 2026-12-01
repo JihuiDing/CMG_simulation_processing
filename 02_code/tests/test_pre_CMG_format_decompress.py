@@ -17,6 +17,16 @@ def test_decompress_runs_and_exponents(tmp_path):
     np.testing.assert_allclose(out, expected, rtol=0, atol=0)
 
 
+def test_decompress_skips_eclipse_and_inline_comments(tmp_path):
+    # before 2026-10-26 the Petrel GRDECL header '-- Date : Wednesday, July 08 2026' added 8 and 2026
+    f = tmp_path / 'f.GRDECL'
+    f.write_text("-- Date        : Wednesday, July 08 2026 16:17:57\n"
+                 "FAULTS                                 -- Generated : Petrel\n"
+                 "-- Property name in Petrel : Faults\n"
+                 "  3*-999 2*1 -999 ** a CMG comment 5\n  1 /\n")
+    assert CMG_format_decompress(f).tolist() == [-999, -999, -999, 1, 1, -999, 1]
+
+
 def test_decompress_regression_exponent_after_star(tmp_path):
     # before 2026-10-21 '2*6.566e-05' was read as 6.566 (the exponent was dropped)
     f = tmp_path / 'p.dat'

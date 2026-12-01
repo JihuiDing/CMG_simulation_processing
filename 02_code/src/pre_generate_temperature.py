@@ -29,7 +29,7 @@ def load_cell_depths(coor_file_path: Union[str, Path]) -> np.ndarray:
     Load the cell-centre depth of every cell, flattened in the same order as the
     CMG property files (i fastest, then j in the CMG order, then k).
 
-    The coordinate file (e.g. JD_geothermal_coor&fault&dip.npy) has shape (n_i, n_j, n_k, n)
+    The coordinate file (e.g. JD_geothermal_coor_faultid_dip_area.npy) has shape (n_i, n_j, n_k, n)
     with j already in the CMG order and z (depth, m, positive down) in column 2.
     """
     coor = np.load(coor_file_path)

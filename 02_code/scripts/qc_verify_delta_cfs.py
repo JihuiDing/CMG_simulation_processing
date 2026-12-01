@@ -32,7 +32,7 @@ data_root = project_root / '01_data' / 'geothermal_Vienna'
 ################## Inputs ##############################
 sim_folder = data_root / 'processed' / 'pre_sim_dat_files' / 'param_clustering_dat_files'
 case_list_path = sim_folder / '0_param_clustering_case_list.csv'
-coor_path = data_root / 'processed' / 'post_coor_fault' / 'JD_geothermal_coor&fault&dip.npy'
+coor_path = data_root / 'processed' / 'post_coor_fault' / 'JD_geothermal_coor_faultid_dip_area.npy'
 tilt_layers = {'above (2-4)': [1, 2, 3], 'below (21-22)': [20, 21]}   # 0-based k
 tilt_max_distance_m = 400
 ################## End of Inputs #######################

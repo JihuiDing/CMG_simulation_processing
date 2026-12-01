@@ -1,0 +1,22 @@
+===== DGSA_select_params2 (797 runs)
+          n  NPV_mean  NPV_median  I_mean  I_median
+layout                                             
+S01     200   83.1049    100.6563  0.0146    0.0147
+S02     199  100.1682    123.1608  0.0187    0.0180
+S03     200  135.7359    137.9768  0.0018    0.0016
+S04     198   27.4809     59.8077  0.0024    0.0020
+Spearman(NPV, I) all runs +0.12
+best-NPV layout per set: {'S02': 112, 'S03': 84, 'S01': 1}  lowest-I layout: {'S03': 127, 'S04': 70}
+sets where the best-NPV layout is also the lowest-I layout: 63 of 197 (32.0 %)
+within-set Spearman(NPV, I) across the 4 layouts: median +0.40
+===== DGSA_select_params3 (800 runs)
+          n  NPV_mean  NPV_median  I_mean  I_median
+layout                                             
+S01     200  114.6969    121.8387  0.0187    0.0182
+S02     200   84.8202    119.3403  0.0194    0.0206
+S03     200   70.5536     95.8392  0.0013    0.0013
+S04     200   23.0081     48.6435  0.0032    0.0023
+Spearman(NPV, I) all runs +0.30
+best-NPV layout per set: {'S02': 123, 'S01': 76, 'S03': 1}  lowest-I layout: {'S03': 182, 'S04': 18}
+sets where the best-NPV layout is also the lowest-I layout: 1 of 200 (0.5 %)
+within-set Spearman(NPV, I) across the 4 layouts: median +0.40

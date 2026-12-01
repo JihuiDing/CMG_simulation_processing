@@ -2,8 +2,8 @@
 
 ## High Priority
 
-- Decide on two-way recycling (template v9: add WPRODGROUP + GCONI RECYCLE; tested on cases 687 and 1) and whether to rerun DGSA_select_params2 with it, or keep the batch and accept/flag the 39 S04 mismatch cases
-- DGSA_select_params2 (seed 968, template v8 limits) checked and ready: upload to Sherlock, run the 800 cases, then post1 check, NPV, dFST, post7 (set `name_prefix = 'DGSA_select_params2'`). Add the v8 entry to `raw/pre_dat_file_templates/dat_template_log.csv` and fix its stale comment "referred to the surface" (now 2,500 m)
+- Local STARS runs on SE3-TS2 (notebook `pre4_local_submit_stars_array.ipynb` or `02_code/scripts/local_submit_stars_array.py`, 03_results/2026-11-20_local_stars_test/): use it for the gen014 time-outs / failed cases instead of Sherlock resubmits if the queue is slow; check the first real batch with `check_GA_results.py`; `.geo` copies (140 MB per case) can be turned off with --no-geo
+- Follow-ups of DGSA_select_params3 (done 2026-10-28: 800/800 runs, DGSA redone, `03_results/2026-10-28_dgsa_params3_stacked_block_permutation/`; the -46 % I change of case 216 is explained, the unfloored run was anomalous, `03_results/2026-10-28_params3_failed_cases/`): (pre2 now floors active-cell porosity at 1e-3, 2026-10-28) optional: a repeat of a few low-I cases with tighter timestep/convergence controls to measure the numerical scatter of I_dFST (the signal on weakly loaded faults is a few hundred kPa of field depletion)
 - Post-processing that reads injector/producer BHP (well summaries, limit checks) must use the new references (32,101.3 kPa at 2,500 m; 2,000 kPa at 1,000 m) or the layer WELLPRES
 - DGSA_select_params: dFST done on Sherlock (797 cases) and added to the DGSA csv; run Steps 3-5 of `post3_delta_FST_from_sr3.ipynb` for its plots
 - Injector BHP: candidate rule found (Dutch geothermal protocol: 13.5 kPa/m x depth - 0.1 MPa per C of cooling beyond 40 C; per-well `*TARGET *BHP`), gives 32-38 MPa and a uniform 7.6-8.1 MPa overpressure; needs a human decision, dat generator change and reruns. PRES_init can stay a parameter (no cost; its effect should shrink with the new rule; re-check in the next DGSA)
@@ -18,7 +18,7 @@
 
 - GA sim_gen_000: re-extract the energy/water profiles of cases 49, 65 and 81 (incomplete from a bad read) and recompute their NPV; check the other GA generations for single-row profiles
 
-- GA: `ga_run/fault_cells.csv` and the fault distances come from the shifted 2026-07-11 fault file. Regenerate them from `JD_geothermal_coor&fault&dip.npy` and re-evaluate the fault-slip constraint of the GA generations
+- GA: `ga_run/fault_cells.csv` and the fault distances come from the shifted 2026-07-11 fault file. Regenerate them from `JD_geothermal_coor_faultid_dip_area.npy` and re-evaluate the fault-slip constraint of the GA generations
 
 - NPV: run `post2_calculate_npv.ipynb` (v1.9 assumptions: no flowline) to write the official output (`0_param_clustering_npv_summary.csv` and `0_param_clustering_energy_water_csv/` in `param_clustering_dat_files/`); the check run is in `03_results/2026-10-14_npv_vienna_assumptions/`
 - GA: its NPV copy (`well_placement_optimization_GA/ga_simulations/calculate_npv.py` v1.7) still charges the inter-facility flowline (23-44 MM$ per case, larger for spread-out layouts). Switch it to the v1.9 assumptions (or use `post_calculate_npv.py`) and re-evaluate the GA fitness
@@ -54,7 +54,7 @@
 
 - NOTE (sampling reproducibility): `260904_realization_property_filenames.csv` now lists 100 realizations (122, 132, 186, 207 added 2026-10-17). `latin_hypercube_sampling` assigns property files in sorted order, so sampling with the same seed (e.g. 11) from the new list pairs parameter sets with different realizations than the existing 96-realization sets (`master_sampled_params_seed11.csv`, `260904_sampled_parameters_master.csv`, dat sets and simulations made from them). Those sets cannot be regenerated from the new list; keep their files, or re-sample all 100 and treat the result as a new set
 
-- Check in Petrel whether AZ, AC, PV, LOOP reach the property modelling (realization similarity does not depend on them)
+- Check in Petrel whether AZ, AC, PV, LOOP reach the property modelling (realization similarity does not depend on them). Ensemble 261027 (542-641): AZ, AC, PMax and PV do show in the porosity (`03_results/2026-10-27_real542_641_extraction_check/`); older ensembles not checked this way
 - Check other files copied over `Z:` for NUL blocks (sr3 in `sim_gen_000` done 2026-10-12: 29/200 damaged)
 
 ## Low Priority

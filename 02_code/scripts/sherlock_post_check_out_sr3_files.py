@@ -18,6 +18,9 @@ or run directly:  python3 sherlock_post_check_out_sr3_files.py <results folder> 
 
 Default inputs are those of the notebook's Step 0. --cases accepts 1-600, 1,5,9-12 or a csv
 path with a 'case' column; without it every case<N>.out / case<N>.sr3 in the folder is checked.
+Expected cases with neither file (the selected cases, or without --cases every case<N>.dat in
+the folder, e.g. a task that got no CMG license) are listed with the sbatch command to resubmit
+them, and get use_case 'n' ('no .out file; no sr3 file') in the summary.
 With --update (default) rows of the checked cases replace their rows in existing summary
 files and other rows are kept, so a batch can be checked in parts.
 """
@@ -29,7 +32,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from post_check_sim_outputs import (build_sim_check_summary, check_out_files, check_sr3_files,  # noqa: E402
-                                    flag_cases, parse_case_arg, parse_cases, read_md5_list, save_csv,
+                                    expected_cases, flag_cases, parse_case_arg, parse_cases, read_md5_list, save_csv,
                                     write_md5_list)
 
 
@@ -68,14 +71,21 @@ def main(argv=None):
     flags = flag_cases(out_rows, args.mismatch_threshold, target_end)
     print(f"{len(flags)} of {len(out_rows)} checked cases flagged by the .out check", flush=True)
 
-    # Step 2: sr3 files (cases with a .out, plus sr3 files without one)
+    # Step 2: sr3 files (cases with a .out, plus sr3 files without one, plus expected cases with
+    # neither: the selected cases, or every case<N>.dat; they get 'no .out file; no sr3 file')
     case_names = [r['case'] for r in out_rows]
     sr3_stems = {p.stem for p in folder.glob('case*.sr3') if p.stem[4:].isdigit()}
     if selected is not None:
         sr3_stems &= set(selected)
-    extra = sorted(sr3_stems - set(case_names), key=lambda c: int(c[4:]))
-    if extra:
-        print(f'sr3 files without a .out file (checked too): {extra}', flush=True)
+    with_sr3 = sorted(sr3_stems - set(case_names), key=lambda c: int(c[4:]))
+    if with_sr3:
+        print(f'sr3 files without a .out file (checked too): {with_sr3}', flush=True)
+    no_output = [c for c in expected_cases(folder, selected) if c not in set(case_names) | sr3_stems]
+    if no_output:
+        print(f'{len(no_output)} cases without a .out or sr3 file (no CMG license, not run, or not finished): '
+              f'{no_output}\n  resubmit from the batch folder with:  sbatch --array='
+              f'{",".join(c[4:] for c in no_output)} 0_submit_parallel_command.sbatch', flush=True)
+    extra = sorted(set(with_sr3) | set(no_output), key=lambda c: int(c[4:]))
     sr3_rows = check_sr3_files(
         folder, case_names + extra, show_progress=args.progress,
         property_list=args.properties.split(','),

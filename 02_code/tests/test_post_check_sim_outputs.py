@@ -183,3 +183,30 @@ def test_parse_case_arg():
     assert parse_case_arg('1-3') == [1, 2, 3]
     assert parse_case_arg('1,5,9-11') == [1, 5, 9, 10, 11]
     assert parse_case_arg('list.csv') == 'list.csv'
+
+
+def test_expected_cases(tmp_path):
+    for name in ['case2.dat', 'case10.dat', 'case1.dat', 'base.dat', 'case1_old.dat']:
+        (tmp_path / name).write_text('')
+    assert chk.expected_cases(tmp_path) == ['case1', 'case2', 'case10']
+    assert chk.expected_cases(tmp_path, [4, 2]) == ['case2', 'case4']   # selection wins
+
+
+def test_runner_reports_case_without_output(tmp_path, capsys):
+    """A case with only case<N>.dat (task got no CMG license) is listed and gets use_case 'n'."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+    import pandas as pd
+    import sherlock_post_check_out_sr3_files as runner
+    for n in (1, 2, 3):
+        (tmp_path / f'case{n}.dat').write_text('')
+    for n in (1, 2):
+        (tmp_path / f'case{n}.out').write_text('')
+        make_full_sr3(tmp_path / f'case{n}.sr3')
+    runner.main([str(tmp_path), '--prefix', 't', '--no-progress', '--properties', 'PRES,TEMP',
+                 '--expected-shape', f'{NI},{NJ},{NK}', '--expected-active', str(IPSTCS.size),
+                 '--target-end-date', ''])
+    out = capsys.readouterr().out
+    assert "1 cases without a .out or sr3 file" in out and 'sbatch --array=3 0_submit_parallel_command.sbatch' in out
+    s = pd.read_csv(tmp_path / '0_t_sim_check_summary.csv').set_index('case')
+    assert list(s.index) == ['case1', 'case2', 'case3']
+    assert s.loc['case3', 'use_case'] == 'n' and s.loc['case3', 'reasons'] == 'no .out file; no sr3 file'

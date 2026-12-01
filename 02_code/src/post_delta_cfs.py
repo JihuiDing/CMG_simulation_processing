@@ -34,11 +34,13 @@ on the param_clustering runs, 03_results/2026-10-14_delta_cfs/):
     it, separately in x and in y; a contracting zone pulls the rock around it inwards, which
     gives these signs only in a z-up frame
 
-Fault cells and geometry: `JD_geothermal_coor&fault&dip.npy` (CMG cell order), column 3 =
+Fault cells and geometry: `JD_geothermal_coor_faultid_dip_area.npy` (CMG cell order), column 3 =
 fault id, 4 = dip angle, 5 = dip azimuth (down-dip direction, degrees clockwise from north;
-checked against the cell geometry: the fault 0 cell centres fit a plane dipping 38.0 deg
-towards 110 deg, the columns give 38.4 / 108). Fault cells that are inactive in the run (no
-stress) are left out.
+checked against planes fitted to the Petrel fault-surface points within 300 m of each cell:
+median |difference| 0.2-0.4 deg in dip and 0.8-1.5 deg in azimuth,
+03_results/2026-10-26_fault_dip_check/), 6 = fault-plane area in the cell (m2,
+`fault_cell_area`; built in post1_extract_grid_coor_faultid_dip_area.ipynb Step 5). Fault cells that
+are inactive in the run (no stress) are left out.
 
 Signs that do not matter: of a principal direction vector (v and -v give the same tensor) and
 of the fault normal (n and -n give the same sigma_n' and delta tau).
@@ -74,6 +76,17 @@ def fault_normals(dip_deg, dip_azimuth_deg):
     return np.stack([np.sin(d) * np.sin(a), np.sin(d) * np.cos(a), np.cos(d)], axis=-1)
 
 
+def fault_cell_area(block_size, normals):
+    """
+    Fault-plane area (m2) per fault cell: V / (|nx| dx + |ny| dy + |nz| dz), the mean area of a
+    plane with unit normal n inside each cell it crosses on a grid of cells dx x dy x dz (the
+    denominator is the cell's width along n). block_size (..., 3) = dx, dy, dz in m (sr3
+    GRID/BLOCKSIZE), normals (..., 3).
+    """
+    b, n = np.asarray(block_size, float), np.abs(np.asarray(normals, float))
+    return b.prod(axis=-1) / (n * b).sum(axis=-1)
+
+
 def load_fault_cells(coor_fault_path, fault_ids=None, k_range=None):
     """
     Fault cells from the coordinate/fault npy (n_i, n_j, n_k, >=6), CMG order.
@@ -82,7 +95,8 @@ def load_fault_cells(coor_fault_path, fault_ids=None, k_range=None):
     k_range   : (k_top, k_bot), 1-based inclusive, to keep only these layers; None keeps all
 
     Returns a DataFrame with one row per cell: i, j, k (0-based), fault_id, dip_deg,
-    dip_azimuth_deg, and the normal components nx, ny, nz.
+    dip_azimuth_deg, the normal components nx, ny, nz, and area_m2 (fault-plane area in the
+    cell) if the file has column 6 (JD_geothermal_coor_faultid_dip_area.npy).
     """
     coor = np.load(coor_fault_path)
     if coor.ndim != 4 or coor.shape[-1] < 6:
@@ -103,6 +117,8 @@ def load_fault_cells(coor_fault_path, fault_ids=None, k_range=None):
         raise ValueError("fault cells without dip or dip azimuth")
     n = fault_normals(cells['dip_deg'].to_numpy(), cells['dip_azimuth_deg'].to_numpy())
     cells['nx'], cells['ny'], cells['nz'] = n[:, 0], n[:, 1], n[:, 2]
+    if coor.shape[-1] >= 7:
+        cells['area_m2'] = coor[..., 6][mask]
     return cells
 
 

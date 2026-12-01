@@ -37,6 +37,8 @@ Pre- and post-processing for CMG coupled flow-geomechanical simulations
 
 ## Current Work
 
+- GA run01 is at stage3 gen018 (100 parameter sets per layout; gen014 4800 cases, gen015-gen018 3000 cases each = 30 new layouts x 100 sets, submitted as chained arrays of 750). Results of gen014-gen018 checked, all cases usable after reruns of license failures (gen014: 15, gen015: 3) and of gen017 case170 (swapping group targets, fixed dat in `03_results/2026-11-25_GA_gen017_case170_wellctrl/`). Best 100-set mean NPV L00630 (gen016) 194.0 MM$, dominates L00462; L00694 (gen018) 192.4 MM$ is third. Last check: gen018 results, 2026-11-26. Each generation gets a setup check and a results check in `03_results/<date>_GA_gen<NNN>_check/` and `..._results_check/`
+- STARS can also run on SE3-TS2 (STARS 2024.20, ERE license pool of 3000, results identical to Sherlock's 2025.20): `02_code/scripts/local_submit_stars_array.py` is a Slurm-array-like local scheduler (throttled, stages to D:, verified copy back), driven from `02_code/notebooks/pre4_local_submit_stars_array.ipynb` (submit detached, watch, stop, resubmit); about 8-10 cases at once on the shared machine (`03_results/2026-11-20_local_stars_test/`) (2026-11-20)
 - DGSA_select_params2: new design (seed 968) and template v8 well limits (injectors 12.8 kPa/m referred to 2,500 m, producers 2 MPa at 1,000 m); 800 dat files verified (template match, properties, wells, limits), not yet simulated (2026-10-23)
 - Fault stress ratio change (dFST) notebook, module and Sherlock runner ready (`post3_delta_FST_from_sr3.ipynb`); DGSA batch not yet run (2026-10-22)
 - DGSA input table for DGSA_select_params (200 parameter sets, 22 parameters, NPV/energy/dCFS of layouts S01-S04): `post4_assemble_DGSA_params_responses.ipynb`, master `261020_DGSA_select_params_sampled_parameters_master.csv` (2026-10-21)
@@ -68,7 +70,7 @@ Pre- and post-processing for CMG coupled flow-geomechanical simulations
 
 ## Last Updated
 
-2026-10-23
+2026-12-01
 
 ## Last Agent
 

@@ -239,7 +239,7 @@ Human
 Decisions:
 - Injectors: `*OPERATE *MAX *BHP 32101.3` referred to 2,500 m (`*BHPDEPTH 2500.`, `*BHPGRAD 12.8`): the limit at the first perforation is 101.3 kPa + 12.8 kPa/m x depth (31.8-38.6 MPa at the current injectors), i.e. the Dutch geothermal protocol gradient of 13.5 kPa/m lowered to 12.8 for cooling instead of a per-case cooling term; STARS adds the water column below the first perforation
 - Producers: `*OPERATE *MIN *BHP 2000` referred to 1,000 m (`*BHPDEPTH 1000.`, `*BHPGRAD 9.5`): pump intake at 1,000 m with 2 MPa minimum intake pressure (15.4-19.9 MPa at the current producers)
-- Well control unchanged (producers follow the injectors, full recycling); rate caps unchanged (10,000 m3/d per well)
+- Well control unchanged (producers follow the injectors, full recycling); rate caps unchanged (10,000 m3/d per well). Superseded the same day: two-way recycling added to v8 (next entry)
 - DGSA_select_params2 uses LHS seed 968 (max |Spearman| 0.056 between any CMG parameter and P_mean, 0.130 with Temp_grad) instead of 12 (0.141), to limit leakage of the dominant P_mean effect into other parameters
 
 Reasons:
@@ -254,3 +254,115 @@ Affected files:
 
 Decision owner:
 Human (limits, gradient, seed); Claude (reference-depth fix, seed scan)
+
+## 2026-10-23 two-way recycling in template v8 (recorded 2026-10-27)
+
+Decisions:
+- The injectors also follow the producers: `*WPRODGROUP 'INJ-GRP' *FROM 'PRO-GRP'` and `*GCONI 'INJ-GRP' *RECYCLE *WATER 1.0`, added to `JD_geothermal_base_model_v8.dat` next to the existing producer coupling (`*VRI_GROUP 'PRO-GRP' *FROM 'INJ-GRP'`, `*GCONP *RECYCLE *WATER 1.0`). The field runs at the smaller of the injection and production capacity. Added to v8 in place, not as a v9
+- DGSA_select_params2 was regenerated with it (dat files 2026-10-23 18:30; `0_notes.txt` in the folder) before it was simulated: all 800 `.out` files echo `WPRODGROUP`. The earlier one-way runs of the params2 design (39 S04 cases with net injection, up to 31 %) are superseded. DGSA_select_params3 uses the same template
+
+Reasons:
+- With the producers following the injectors only, producers pinned at the minimum BHP left the field injecting more than it produced (case 687: 8x its production in year 1). Two-way: case 687 mismatch 0.6 % after 1 year, case 1 unchanged, no oscillation (`03_results/2026-10-23_params2_mismatch/`)
+- params2 two-way batch: 797/800 usable, max mismatch 3.96 %; 3 runs diverged in tight realizations (`03_results/2026-10-24_params2_failed_cases/`)
+
+Affected files:
+- `raw/pre_dat_file_templates/JD_geothermal_base_model_v8.dat` (its `dat_template_log.csv` entry describes the change), `DGSA_select_params2_dat_files/`, `DGSA_select_params3_dat_files/`
+- v8 was edited in place: no copy of the one-way v8 is kept (only `JD_geothermal_base_model_v8.dat` in `raw/pre_dat_file_templates/`), so the one-way params2 runs cannot be regenerated from a template file; dat files made from v8 differ by this block depending on when they were made
+
+Decision owner:
+Human
+
+## 2026-10-27 DGSA_select_params3 design
+
+Decisions:
+- Realizations: ensemble `JD_geothermal_v5/261027` (542-741, porosity co-kriged on the V4 trend map `03_results/2026-10-26_surface_tradeoff/261026_surface_V4_asymmetric_damage_zones_points`), properties from GSG for all 200, including the 12 Petrel `None` realizations (567, 581, 608, 624, 628, 630, 646, 651, 655, 676, 684, 687), as decided on 2026-10-17
+- Petrel parameters: Zmin and Zmax are no longer sampled; 7 continuous Petrel parameters (Temp_grad, P_std, P_mean, AC, PV, PMax, AZ) plus the 13 CMG parameters
+- LHS seed 3369: max |Spearman| 0.084 with P_mean, Temp_grad and THEXPCOEF, 0.164 over all pairs (FTM0-SH)
+- Template v8 (limits as on 2026-10-23, two-way recycling), layouts S01-S04, 800 cases
+
+Reasons:
+- V4 makes good rock coincide with high fault loading near fault1, so NPV and the area-integrated dFST conflict (`03_results/2026-10-26_surface_tradeoff/`)
+- The seed limits leakage of the dominant P_mean, Temp_grad and THEXPCOEF effects into other parameters (`03_results/2026-10-27_params3_seed_scan/`)
+- Checks: `03_results/2026-10-27_real542_641_extraction_check/` (properties), `03_results/2026-10-27_params3_dat_check/` (dat files)
+
+Affected files:
+- `processed/pre_properties/JD_GEOTHERMAL_542..741_*.dat`, `261027_realization_property_filenames.csv`, `DGSA_select_params3_sampled_params_seed3369.csv`, `DGSA_select_params3_dat_files/`
+- `post_dgsa_inputs.PETREL_PARAMETERS` lists Zmin and Zmax; the DGSA table of params3 needs the 7-parameter list
+
+Decision owner:
+Human (ensemble, trend map, seed); Claude (seed scan)
+
+## 2026-10-26 fault-plane area per cell in the coordinate/fault file
+
+Decisions:
+- `processed/post_coor_fault/JD_geothermal_coor_faultid_dip_area.npy` replaces `JD_geothermal_coor&fault&dip.npy` in the active code. Columns 0-5 are unchanged (x, y, z, fault id, dip, dip azimuth); column 6 = fault-plane area per fault cell (m2), a = V / (|nx| dx + |ny| dy + |nz| dz), with the cell sizes from sr3 `GRID/BLOCKSIZE`
+- The old file is kept, not renamed: archived notebooks and earlier 03_results use it
+
+Reasons:
+- The area-integrated dFST (candidate objective, 03_results/2026-10-26_params2_dfst_area_integral/) needs the area of every fault cell; the grid is identical in every run, so it is computed once
+- The fault areas are 3.95 km2 (fault0) and 5.96 km2 (fault1), as in the per-run calculation
+
+Affected files:
+- `post1_extract_grid_coor_faultid_dip_area.ipynb` (Step 4 dip and dip azimuth, Step 5 area, Step 6 check), `post_extract_fault_id_and_assemble.py` (`read_petrel_fault_properties`, `add_fault_dip`, `read_block_size`, `add_fault_area`), `post_delta_cfs.py` (`fault_cell_area`; `load_fault_cells` returns `area_m2`), and the default paths of the dCFS/dFST/NPV code, qc scripts and notebooks
+
+Decision owner:
+Human (file and name); Claude (area formula)
+
+## 2026-10-28 porosity floor for the failed params3 runs
+
+Decisions:
+- Cases 16, 86, 416, 486, 616, 686, 793 of DGSA_select_params3 (realizations 557, 627, 734) are rerun with the porosity of active cells floored at 1e-7 (active cells with phi < 1e-7 set to 1e-7: 55, 34 and 17 cells, of which 18, 5 and 3 were 0)
+- Only these three realizations, and only for the rerun; the original PORO files and the 793 finished runs are unchanged (569 and 601, with 2 zero cells each, finished and are not floored)
+
+Reasons:
+- The 7 failures are all in the realizations with >= 3 active cells of porosity 0 (sub-1e-8 GSG porosity written as 0 by `CMG_format_compress`), 7 of 12 runs vs 0 of 788 otherwise (`03_results/2026-10-28_params3_failed_cases/`)
+- 1e-7 is the smallest round value the property writer keeps, and cells at 1e-8 to 1e-7 exist in finished runs; the added pore volume is negligible and the permeability is already at its floor
+
+Affected files:
+- `02_code/scripts/pre_poro_floor_rerun.py`, `pre_sim_dat_files/data_properties_poro_floor/`, the 7 case<N>.dat of `DGSA_select_params3_dat_files/` (failed originals in `0_failed_runs_poro0/`), `0_submit_rerun_poro_floor.sbatch`
+- For new ensembles: consider flooring in the extraction (pre2) instead, so no realization gets active zero-porosity cells
+
+Decision owner:
+Human (floor and rerun); Claude (floor value)
+
+Update 2026-10-28 (floor 1e-3):
+- With 1e-7, 793 finished and the 6 runs of 557 and 627 failed again. Cases 16, 86, 416, 486, 616, 686 are rerun with the floor 1e-3 (human decision): 557: 1454 active cells raised (0.36 % of active cells), 627: 1136 (0.28 %); added pore volume negligible, permeability unchanged. 793 keeps its 1e-7 run.
+- Files: `data_properties_poro_floor/JD_GEOTHERMAL_{557,627}_PORO_floor1e-03.dat`, the 6 case<N>.dat, `0_submit_rerun_PORO_floor1e-03.sbatch`; the 1e-7 reruns (dat, outputs, sbatch) in `0_failed_runs_PORO_floor1e-07/`
+- Result: all 6 finished with 0 cuts; params3 800/800 usable. Not yet consistent within the three realizations: 793 used 1e-7, and 216, 286, 193, 393, 593 the unfloored files
+- Then (human decision) the other 6 runs of these realizations (193, 216, 286, 393, 593, 793) are rerun with 1e-3 too, so all 12 runs of 557, 627, 734 use the same floor (734: 1786 cells, 0.44 %); the replaced runs are kept in `0_finished_runs_poro0/` and `0_finished_runs_PORO_floor1e-07/`
+- Result: all 12 runs of 557/627/734 finished with the floor 1e-3; outputs checked (`check_floor_rerun_outputs.py`) and the params3 DGSA redone on 800 runs (outputs replaced, human request). Floor effect on finished runs: NPV <= 1.1 %, I_dFST 0-4 % except case 216 (-46 %)
+
+## 2026-10-28 porosity floor in the extraction (pre2)
+
+Decisions:
+- From now on pre2 floors the porosity of active cells at 1e-3 when extracting a realization (`poro_floor` in step 1; `02_code/src/pre_floor_porosity.py`), and logs the number of floored cells per realization
+- Applies to new extractions only. The property files of 542-741 and the 788 unfloored params3 runs are not changed or rerun; the 12 floored params3 runs keep their per-case floor files (`pre_poro_floor_rerun.py` stays the tool for batches extracted before this)
+- The sampled Petrel parameters (P_mean etc.) stay as sampled; the floor is not a parameter
+
+Reasons:
+- Near-zero active porosity from Petrel made 7 of 12 coupled runs of realizations 557/627/734 fail and gave one finished run an anomalous energy budget that changed its fault loading by half (`03_results/2026-10-28_params3_failed_cases/`); the floor 1e-3 fixed all of them, 1e-7 did not
+- 1e-3 changes at most 0.4 % of the active cells of a realization (0 in the median realization of 261027), adds negligible pore volume and does not change the flow (permeability there is at Petrel's 1e-5 md floor)
+- The other 788 params3 runs have at most 180 active cells below 1e-4 and normal energy budgets, so rerunning them would change nothing measurable
+
+Affected files:
+- `02_code/src/pre_floor_porosity.py` (new), `02_code/tests/test_pre_floor_porosity.py` (new), `02_code/notebooks/pre2_extract_rels_from_gsg_Vienna.ipynb` (step 1b, `poro_floor`)
+
+Decision owner:
+Human (add the step); Claude (value 1e-3, placement in pre2)
+
+## 2026-11-02 reduced parameters for the GA batch
+
+Decisions:
+- GA batch (`pre3_generate_sim_files_Vienna_GA.ipynb`, prefix `GA_params_all` since the human's Step 2 rerun of 2026-11-02, first `GA_params`): P_mean and Temp_grad vary through Petrel realizations 742-841 (variogram and seed fixed in Petrel: PMax 3000 m, AC 0.35, PV 55 m, AZ 180 deg, P_std 0.015); PR U(0.2, 0.4) and THEXPCOEF U(6e-6, 1.1e-5) sampled (LHS, seed 5253, 100 sets, one per realization); everything else fixed: KVKH 0.1, PRES_init 24500 kPa, FTM0 = FTM1 = 0.1, HCAP 2.71e6 J/m3-C, THCOND 2.652e5 J/m-day-C, E 32.5 GPa, effective SH -8.68, Sh -5.25, Sv -13.09 MPa/km, SH_azi 160 deg
+- Stress base values at the conservative corner (highest initial stress ratios). Update 2026-11-02 (human): SH_azi 160 deg instead of the table's 178, the worst azimuth for fault1 (predicted initial max FST 0.471, fault0 0.403), since fault1 is the fault loaded in operation
+
+Reasons:
+- DGSA on params3: NPV and I_dFST are sensitive to P_mean, Temp_grad, THEXPCOEF and PR only (plus the layout); the stress state sets the initial FST but acts on all layouts alike (03_results/2026-10-30_params3_max_fst/), so it is fixed at a conservative value for the FST <= 0.6 constraint
+- Seed 5253: all correlations among the four varying parameters' sampled pairs within +-0.02 (03_results/2026-11-02_GA_seed_scan/)
+- Note: at these gradients the predicted 2030 maximum FST is 0.437 (fault0) / 0.458 (fault1); fault1 would reach 0.471 at SH_azi about 160 deg (same folder)
+
+Affected files:
+- `02_code/notebooks/pre3_generate_sim_files_Vienna_GA.ipynb` (new), `02_code/src/pre_parameter_sampling.py` (`fixed_params`), `processed/pre_parameter_sampling/GA_params_all_sampled_params_seed5253.csv` (was `GA_params_...`)
+
+Decision owner:
+Human (parameters and values); Claude (seed, implementation)
