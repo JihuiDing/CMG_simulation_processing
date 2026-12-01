@@ -1,3 +1,6 @@
+# Store text files with LF in the repository; working-copy endings follow core.autocrlf
+* text=auto
+
 # Scripts run on Sherlock (Linux) must keep LF line endings even on Windows checkouts with core.autocrlf=true
 *.sh text eol=lf
 *.sbatch text eol=lf
